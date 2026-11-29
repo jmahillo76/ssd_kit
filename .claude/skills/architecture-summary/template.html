@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Resumen de arquitectura · NOMBRE DEL PROYECTO</title>
+<style>
+  :root { --ink:#1c2430; --soft:#5b6675; --line:#c9d1dc; --bg:#ffffff; --panel:#f5f7fa;
+          --box:#e8f0fb; --box-line:#3b6fb6; --ext:#f3f4f6; --ext-line:#8a94a3;
+          --store:#fdf3e1; --store-line:#b9801f; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink);
+         font:16px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { max-width:1040px; margin:0 auto; padding:32px 24px 64px; }
+  h1 { font-size:28px; margin:0 0 4px; }
+  h2 { font-size:20px; margin:40px 0 12px; padding-bottom:6px; border-bottom:1px solid var(--line); }
+  h3 { font-size:16px; margin:24px 0 8px; }
+  p { margin:0 0 12px; max-width:70ch; }
+  .sub { color:var(--soft); margin:0; }
+  figure { margin:0 0 16px; padding:16px; background:var(--panel); border:1px solid var(--line);
+           border-radius:8px; overflow-x:auto; }
+  svg { display:block; max-width:100%; height:auto; }
+  table { border-collapse:collapse; width:100%; margin:0 0 16px; font-size:15px; }
+  th, td { text-align:left; vertical-align:top; padding:8px 10px; border-bottom:1px solid var(--line); }
+  th { font-weight:600; color:var(--soft); }
+  ol { margin:0 0 16px; padding-left:22px; }
+  .box { fill:var(--box); stroke:var(--box-line); stroke-width:1.5; rx:8; }
+  .box.ext { fill:var(--ext); stroke:var(--ext-line); stroke-dasharray:5 4; }
+  .box.store { fill:var(--store); stroke:var(--store-line); }
+  .arrow { stroke:var(--ink); stroke-width:1.5; fill:none; }
+  svg text { font:14px system-ui, -apple-system, "Segoe UI", sans-serif; fill:var(--ink);
+             text-anchor:middle; dominant-baseline:middle; }
+  svg text.label { font-size:12px; fill:var(--soft); }
+  .legend { display:flex; gap:20px; flex-wrap:wrap; font-size:13px; color:var(--soft); margin:0 0 16px; }
+  .legend span::before { content:""; display:inline-block; width:14px; height:14px; margin-right:6px;
+                         vertical-align:-2px; border:1.5px solid; border-radius:3px; }
+  .legend .l-box::before { background:var(--box); border-color:var(--box-line); }
+  .legend .l-ext::before { background:var(--ext); border-color:var(--ext-line); border-style:dashed; }
+  .legend .l-store::before { background:var(--store); border-color:var(--store-line); }
+</style>
+</head>
+<body>
+<main>
+
+<header>
+  <h1>NOMBRE DEL PROYECTO</h1>
+  <p class="sub">Resumen visual de la arquitectura. El documento completo es <code>specs/architecture.md</code>.</p>
+</header>
+
+<section id="overview">
+  <h2>Qué es</h2>
+  <p>Tres frases como máximo: qué es el producto y para quién.</p>
+</section>
+
+<section id="components">
+  <h2>Componentes</h2>
+  <figure>
+    <svg viewBox="0 0 720 200" role="img" aria-labelledby="t-components">
+      <title id="t-components">Componentes del sistema y cómo se conectan</title>
+      <defs>
+        <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M0 0 L10 5 L0 10 z" fill="#1c2430"/>
+        </marker>
+      </defs>
+      <!-- Ejemplo: sustituir por los componentes reales. Columnas cada 220, filas cada 110. -->
+      <rect class="box ext" x="20" y="72" width="160" height="56"/>
+      <text x="100" y="100">Usuario</text>
+      <line class="arrow" x1="180" y1="100" x2="240" y2="100" marker-end="url(#arrow)"/>
+      <rect class="box" x="240" y="72" width="160" height="56"/>
+      <text x="320" y="100">Componente A</text>
+      <line class="arrow" x1="400" y1="100" x2="460" y2="100" marker-end="url(#arrow)"/>
+      <text class="label" x="430" y="88">guarda</text>
+      <rect class="box store" x="460" y="72" width="160" height="56"/>
+      <text x="540" y="100">Almacén</text>
+    </svg>
+  </figure>
+  <p class="legend">
+    <span class="l-box">Componente</span>
+    <span class="l-ext">Externo</span>
+    <span class="l-store">Almacén de datos</span>
+  </p>
+
+  <h3>Qué hace cada uno</h3>
+  <table id="components-table">
+    <thead><tr><th>Componente</th><th>Tipo</th><th>Qué hace</th></tr></thead>
+    <tbody>
+      <tr><td>Componente A</td><td>Componente</td><td>Una frase.</td></tr>
+    </tbody>
+  </table>
+
+  <h3>Conexiones</h3>
+  <table id="connections-table">
+    <thead><tr><th>De</th><th>A</th><th>Qué pasa</th></tr></thead>
+    <tbody>
+      <tr><td>Componente A</td><td>Almacén</td><td>Una frase.</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section id="flows">
+  <h2>Flujos principales</h2>
+
+  <!-- Repetir este bloque por cada flujo, de dos a cuatro. -->
+  <article class="flow" id="flow-1">
+    <h3>Nombre del flujo</h3>
+    <figure>
+      <svg viewBox="0 0 720 96" role="img" aria-labelledby="t-flow-1">
+        <title id="t-flow-1">Pasos del flujo: nombre del flujo</title>
+        <rect class="box" x="20" y="20" width="160" height="56"/>
+        <text x="100" y="48">1 · Paso</text>
+        <line class="arrow" x1="180" y1="48" x2="240" y2="48" marker-end="url(#arrow)"/>
+        <rect class="box" x="240" y="20" width="160" height="56"/>
+        <text x="320" y="48">2 · Paso</text>
+        <line class="arrow" x1="400" y1="48" x2="460" y2="48" marker-end="url(#arrow)"/>
+        <rect class="box" x="460" y="20" width="160" height="56"/>
+        <text x="540" y="48">3 · Paso</text>
+      </svg>
+    </figure>
+    <ol>
+      <li><strong>Componente:</strong> qué hace en este paso.</li>
+    </ol>
+  </article>
+</section>
+
+<section id="data">
+  <h2>Datos</h2>
+  <table id="data-table">
+    <thead><tr><th>Dato</th><th>Dónde se guarda</th><th>Quién lo escribe</th></tr></thead>
+    <tbody>
+      <tr><td>Dato</td><td>Almacén</td><td>Componente A</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section id="tech">
+  <h2>Tecnología</h2>
+  <table id="tech-table">
+    <thead><tr><th>Componente</th><th>Tecnología</th></tr></thead>
+    <tbody>
+      <tr><td>Componente A</td><td>Tecnología</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section id="status">
+  <h2>Estado</h2>
+  <p>Actualizado el <time datetime="AAAA-MM-DD">AAAA-MM-DD</time>, al cerrar el incremento <span id="increment">NN-nombre</span>.</p>
+</section>
+
+</main>
+</body>
+</html>

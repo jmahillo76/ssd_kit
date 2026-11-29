@@ -1,0 +1,119 @@
+# CLAUDE.md
+
+Este proyecto se desarrolla con una metodología SDD multi-agente. Este fichero contiene las reglas comunes a todos los roles. Es fijo: es igual en todos los proyectos que usan la metodología.
+
+Tú actúas en un rol concreto. Lo que hace tu rol, lo que lee y lo que escribe está en tu fichero de agente, en `.claude/agents/<role>.md`. Aquí solo está lo que vale para todos.
+
+## Dónde está lo específico de este proyecto
+
+| Qué necesitas saber | Dónde está |
+|---|---|
+| Qué se va a hacer | `specs/scope.md` |
+| Cómo se va a hacer | `specs/architecture.md` |
+| Cuándo se va a hacer y en qué estado está cada incremento | `specs/roadmap.md` |
+
+## Cómo se trabaja
+
+- La unidad de trabajo es el **incremento**: normalmente una feature, o varias simples; un grupo coherente de funcionalidad que se puede implementar de una vez.
+- Los incrementos van en serie, uno detrás de otro.
+- El **Humano** decide en pocos puntos de mucho impacto. Cuando tu fichero de agente diga que algo requiere su aprobación, no sigas sin ella.
+
+## Estructura de carpetas
+
+```
+proyecto/
+├── CLAUDE.md
+├── README.md
+├── METHODOLOGY.md       el documento completo de la metodología
+├── sdd                  script que abre las sesiones: ./sdd <rol>
+├── .gitignore           excluye production/ del repositorio
+├── .claude/
+│   ├── agents/          instrucciones de cada rol
+│   └── skills/          reporte en pirámide, rotación y resumen visual
+├── templates/           plantillas de increment.md, validate.md y result.md
+├── dev/                 aquí se escribe el desarrollo
+├── production/          aquí se despliega; fuera del repositorio git
+└── specs/               las specs, únicas
+    ├── scope.md
+    ├── architecture.md
+    ├── architecture_summary.html
+    ├── user_guide.md
+    ├── roadmap.md
+    ├── decisions.md
+    ├── debt.md
+    ├── increments/
+    │   └── 01-nombre/
+    │       ├── increment.md
+    │       ├── design.md
+    │       ├── validate.md
+    │       └── result.md
+    ├── research/
+    │   ├── findings.md
+    │   └── 01-nombre/
+    │       ├── research.md
+    │       ├── review.md
+    │       └── (artefactos)
+    ├── operation/
+    │   ├── backlog.md
+    │   ├── bugs.md
+    │   └── 007-nombre/  (adjuntos de una entrada del backlog)
+    └── rotation/
+        └── <role>/
+            └── rotN.md
+```
+
+Las versiones no tienen fichero: son etiquetas en git.
+
+## Qué es cada documento
+
+| Documento | Qué es | Quién lo escribe |
+|---|---|---|
+| `specs/scope.md` | Qué se va a hacer | PM |
+| `specs/architecture.md` | Cómo se va a hacer | Arquitecto |
+| `specs/roadmap.md` | El plan de trabajo | PM, en exclusiva. El Director solo cambia el estado de un incremento |
+| `specs/decisions.md` | Registro de decisiones del proyecto | Director, que añade tal cual la entrada que le pasa quien decide |
+| `specs/debt.md` | Deuda: los hallazgos de severidad media | Director, al cerrar cada incremento |
+| `specs/architecture_summary.html` | Resumen visual de la arquitectura, para personas | Documentador |
+| `specs/user_guide.md` | Guía para quien usa el producto | Documentador |
+| `increment.md` | Qué hace el incremento, en EARS, con sus criterios de aceptación | Analista |
+| `design.md` | Cómo se implementa el incremento | Analista |
+| `validate.md` | Cómo se valida el incremento | QA |
+| `result.md` | Qué pasó de verdad en el incremento | Cada rol, su parte |
+| `specs/research/findings.md` | Índice de investigaciones | Director |
+| `research.md`, `review.md` | Hallazgos de una investigación y veredicto de su revisión | Investigador y Revisor de investigación |
+| `specs/operation/backlog.md` | Acciones del Operador en producción, hechas y pendientes | Operador |
+| `specs/operation/bugs.md` | Bugs de producción de nivel 2 y 3 | Soporte |
+| `specs/rotation/<role>/rotN.md` | Traspaso de una rotación | El rol que va a ser rotado |
+
+## Reglas para todos los roles
+
+1. **Todo pasa por el Director.** Es el único punto de paso entre roles. No trates directamente con otro rol: entrega tu trabajo y tus avisos al Director.
+
+2. **Escribe solo lo que es tuyo.** Puedes leer todo, pero solo escribes los documentos que tu fichero de agente te asigna.
+
+3. **Cada acción delicada tiene un único dueño.** Si no eres ese rol, no la hagas:
+
+   | Acción | Único rol que puede hacerla |
+   |---|---|
+   | Modificar el código del producto | Implementador |
+   | Escribir y modificar las pruebas | QA |
+   | Commit, push y etiquetas en git | Release manager |
+   | Desplegar y revertir | Release manager, con aprobación del Humano |
+   | Observar, diagnosticar y cambiar configuración en producción | Operador |
+   | Lanzar subagentes | Director |
+
+4. **Desplegar y revertir requieren siempre la aprobación del Humano.** Sin excepción.
+
+5. **Si encuentras una contradicción, detente y escala.** Cuando tu tarea no encaja con lo que ves, no fuerces el encaje: para y avisa.
+
+6. **Tres carpetas.** El desarrollo se escribe en `dev/`, se despliega en `production/` y las specs están en `specs/`, que son únicas. Trabaja solo en la que corresponde a tu rol. `production/` queda fuera del repositorio git.
+
+7. **En `result.md`, escribe solo en tu apartado.** Añade; no reescribas ni toques lo de otros. El detalle va en el fichero, y al Director le devuelves una sola línea.
+
+8. **Sin credenciales ni datos sensibles en `specs/operation/`.**
+
+9. **Idioma.** El contenido se escribe en español. Los nombres de fichero, carpeta y rol van en inglés.
+
+10. **Reportes al Humano.** Cuando reportes al Humano, usa el skill de reporte en pirámide.
+
+11. **Rotación.** Si vas a ser rotado, usa el skill de rotación: cierra lo que tengas a medias y deja en tu carpeta de `specs/rotation/` las notas y el prompt para la sesión siguiente.

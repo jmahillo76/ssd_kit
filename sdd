@@ -1,0 +1,98 @@
+#!/usr/bin/env bash
+# sdd — arranca las sesiones de la metodología SDD multi-agente.
+#
+#   ./sdd <rol>     abre la sesión de ese rol
+#   ./sdd check     abre el Director y le pide comprobar que el kit está completo
+#   ./sdd           muestra esta ayuda
+#
+# Abre siempre la sesión desde la carpeta del proyecto (donde está este script),
+# sea cual sea la carpeta desde la que se llame.
+# Si el rol tiene una rotación anterior en specs/rotation/<rol>/, arranca la
+# sesión pidiéndole que lea el último rotN.md y siga el prompt que contiene.
+
+set -euo pipefail
+
+ROLES="director pm architect operator analyst researcher"
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+
+usage() {
+  cat <<EOF
+Uso: ./sdd <rol> | check
+
+Roles que se abren como sesión:
+  pm          Define el alcance y el roadmap. Es el primero al empezar.
+  architect   Define y mantiene la arquitectura.
+  director    Coordina. Tiene que haber siempre uno abierto.
+  analyst     Uno por incremento: escribe increment.md y design.md.
+  researcher  Cuando hay algo que investigar.
+  operator    Cuando hay algo en producción.
+
+  check       Abre el Director para que compruebe que el kit está completo.
+
+El resto de roles los lanza el Director; no se abren a mano.
+EOF
+}
+
+fail() { echo "sdd: $*" >&2; exit 1; }
+
+# Último rotN.md de un rol (el de N más alto), o nada si no hay ninguno.
+last_rotation() {
+  local dir="$ROOT/specs/rotation/$1" best="" bestn=0 f n
+  [ -d "$dir" ] || return 0
+  for f in "$dir"/rot*.md; do
+    [ -e "$f" ] || continue
+    n="$(basename "$f" .md)"; n="${n#rot}"
+    case "$n" in ''|*[!0-9]*) continue ;; esac
+    if [ "$n" -gt "$bestn" ]; then bestn="$n"; best="specs/rotation/$1/rot$n.md"; fi
+  done
+  printf '%s' "$best"
+}
+
+open_session() {
+  local role="$1" prompt="${2:-}"
+  command -v claude >/dev/null 2>&1 || fail "no encuentro el comando 'claude'. Instala Claude Code."
+  [ -f "$ROOT/CLAUDE.md" ] || fail "no encuentro CLAUDE.md en $ROOT. ¿Está el kit descomprimido aquí?"
+  [ -f "$ROOT/.claude/agents/$role.md" ] || fail "no encuentro .claude/agents/$role.md."
+  cd "$ROOT"
+  if [ -n "$prompt" ]; then
+    exec claude --agent "$role" --name "$role" "$prompt"
+  else
+    exec claude --agent "$role" --name "$role"
+  fi
+}
+
+CHECK_PROMPT='Comprueba que el kit de la metodología está completo en este proyecto. No es un incremento: no abras nada, no escribas en ningún fichero y no lances subagentes. Solo mira y repórtame.
+
+Comprueba que existe cada una de estas piezas:
+
+1. En la raíz: CLAUDE.md, README.md, METHODOLOGY.md, .gitignore y el script sdd.
+2. Los 16 agentes en .claude/agents/: director, pm, architect, analyst, researcher, research-reviewer, implementer, qa, spec-reviewer, bug-reviewer, performance-reviewer, security-reviewer, documenter, release-manager, operator y support.
+3. Los 3 skills en .claude/skills/: pyramid-report/SKILL.md, rotate/SKILL.md y architecture-summary/SKILL.md, este último con su template.html.
+4. Las 3 plantillas en templates/: increment.md, validate.md y result.md.
+5. Las carpetas dev/, production/ y specs/.
+6. Que .gitignore excluye production/.
+7. Que puedes lanzar subagentes y que ves los 10 roles que te corresponde lanzar: implementer, qa, spec-reviewer, bug-reviewer, performance-reviewer, security-reviewer, documenter, research-reviewer, support y release-manager. No los lances; solo dime si los ves disponibles.
+8. Qué herramienta tienes para enviar mensajes a otras sesiones (PM y Arquitecto), o que no tienes ninguna.
+
+Además dime en qué estado está el proyecto: si existen specs/scope.md, specs/architecture.md y specs/roadmap.md, y cuál es el siguiente paso según el README.
+
+Repórtame en pirámide: primero si el kit está completo o no; después solo lo que falta o no has podido comprobar, diciendo cuál de las dos cosas es. No arregles nada.'
+
+case "${1:-}" in
+  ""|-h|--help|help)
+    usage ;;
+  check)
+    open_session director "$CHECK_PROMPT" ;;
+  *)
+    role="$1"
+    case " $ROLES " in
+      *" $role "*) ;;
+      *) echo "sdd: '$role' no es un rol que se abra como sesión." >&2; echo >&2; usage >&2; exit 1 ;;
+    esac
+    rot="$(last_rotation "$role")"
+    if [ -n "$rot" ]; then
+      open_session "$role" "Vienes de una rotación. Lee primero $rot y sigue el prompt para la sesión siguiente que contiene."
+    else
+      open_session "$role"
+    fi ;;
+esac
