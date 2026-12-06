@@ -1,0 +1,37 @@
+# Configuración del proyecto para la metodología SDD multi-agente.
+#
+# La lee el Director al abrir cada incremento y al cerrarlo.
+
+# Tamaño del panel por defecto para todos los incrementos.
+#   completo: el QA y los revisores que elija el Director, con los mínimos de pasadas
+#             spec 1, código 1, bugs 3, rendimiento 1, seguridad 1.
+#   rapido:   solo el QA, el Revisor de código y el Revisor de bugs,
+#             con mínimos bugs 1 y código 1.
+# Para un incremento concreto, el PM lo anota en su entrada de specs/roadmap.md.
+# Si el Humano se lo dice al Director al abrir el incremento, eso manda sobre todo lo anterior.
+panel: completo
+
+# Cada cuántos incrementos cerrados hacen el PM y el Arquitecto la revisión de alineamiento.
+# Los incrementos abortados no cuentan.
+# Además se hace siempre al final del desarrollo, cuando roadmap.md no tiene incrementos pendientes.
+alignment_every: 4
+
+# Por qué canal habla el Director con las sesiones, según el motivo.
+#   telefono: mensaje entre sesiones; interrumpe la conversación en curso.
+#   correo:   entrada en specs/inbox/<rol>.md; la sesión la lee cuando el Humano escribe /mail.
+# Lo cambia el Director cuando el Humano se lo dice, y vale desde ese momento.
+# Para reutilizarlo en otro proyecto, copia este bloque a su sdd.yml.
+# Un motivo que no esté en la lista va por correo, salvo que un incremento esté parado esperándolo.
+channels:
+  revision_documento: telefono     # revisar increment.md, design.md o validate.md
+  estado_roadmap: telefono         # pedir al PM en curso, cerrado o abortado
+  desviacion: telefono             # desviación del Implementador o del QA
+  confirmacion_cierre: telefono    # leer el correo y confirmar antes de cerrar
+  alineamiento: telefono           # revisiones de alineamiento
+  aborto: telefono                 # abortar un incremento
+  actualizacion: telefono          # rotar las sesiones con /update
+  urgente_produccion: telefono     # problema urgente de soporte o de producción
+  aviso: correo                    # avisos que no esperan respuesta: commit hecho, despliegue hecho, incremento cerrado
+  mejora: correo                   # propuestas de mejora de Soporte para el PM
+  investigacion: correo            # resultado de una investigación
+  deuda: correo                    # hay deuda nueva que revisar

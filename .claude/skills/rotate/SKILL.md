@@ -12,6 +12,7 @@ Rotar es cerrar tu sesión y que otra nueva, con tu mismo rol, continúe el trab
 - En un punto limpio.
 - Siempre es mejor después de un incremento.
 - Si el Humano te pide rotar y estás a mitad de algo que no puedes cerrar, díselo antes de seguir.
+- Si el Director te llama por teléfono con `[update]`, rota igual que si te lo pidiera el Humano, y al terminar contéstale por teléfono con la ruta de tu `rotN.md`. Si no puedes cerrar algo, díselo a él en la respuesta.
 
 ## Procedimiento
 

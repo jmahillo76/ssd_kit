@@ -1,0 +1,38 @@
+# Calidad del código del proyecto.
+#
+# Lo lee el script del skill code-quality-check:
+#   python3 .claude/skills/code-quality-check/check.py
+#
+# Los umbrales son los valores por defecto de CISQ, que sirven de base a la
+# norma ISO/IEC 5055 (lista de mantenibilidad publicada por MITRE como CWE-1307).
+# Los cambia el Arquitecto, con aprobación del Humano.
+
+# Carpeta con el código del producto.
+code_dir: dev
+
+thresholds:
+  # Los mide el script (lizard):
+  cyclomatic_complexity: 20   # CWE-1121 · complejidad ciclomática máxima por función
+  parameters: 7               # CWE-1064 · parámetros máximos por función
+  fan_out: 5                  # CWE-1048 · llamadas salientes máximas por función
+  file_lines: 1000            # CWE-1080 · líneas de código máximas por fichero
+  duplication_percent: 10     # CWE-1041 · porcentaje máximo de código duplicado
+  duplicate_min_tokens: 70    # tamaño mínimo, en tokens, para contar un bloque como duplicado
+
+  # No los mide el script: los cubre el linter o los revisa el Revisor de código.
+  inheritance_depth: 7        # CWE-1074 · niveles de herencia
+  child_classes: 10           # CWE-1086 · clases hijas por clase
+  data_access_operations: 7   # CWE-1084 · accesos a ficheros o SQL por función
+  commented_code_percent: 2   # CWE-1085 · porcentaje máximo de código comentado
+  dead_code_percent: 5        # CWE-561  · código lógicamente muerto; el estructuralmente muerto, 0
+
+# Linter del lenguaje del proyecto. Lo fija el Arquitecto al escribir architecture.md.
+# install: se ejecuta una sola vez, la primera vez que corre el script.
+# command: se ejecuta sobre los ficheros cambiados. Si contiene {files}, se sustituye
+#          por la lista; si no, la lista se añade al final.
+# Ejemplo para Python:
+#   install: "python3 -m pip install ruff"
+#   command: "ruff check"
+linter:
+  install: ""
+  command: ""

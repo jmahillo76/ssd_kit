@@ -1,2 +1,4 @@
 # El despliegue queda fuera del repositorio
 /production/
+# Entorno local de la comprobación de calidad
+/.quality/

@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tutorial · Metodología SDD multi-agente</title>
+<style>
+:root{
+  --bg:#f6f3ec; --panel:#fffdf8; --ink:#1d2433; --soft:#5b6477; --line:#ddd6c6;
+  --accent:#b4451f; --accent-soft:#f6e3d8; --you:#0f5e63; --you-soft:#d9eeee;
+  --ok:#2c6e3f; --ok-soft:#dcefe0; --bad:#9c2b2b; --bad-soft:#f5dcdc; --code:#efe9db;
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#14171d; --panel:#1c2028; --ink:#e9e6df; --soft:#a2a9b8; --line:#333a47;
+  --accent:#f08a5d; --accent-soft:#3a251c; --you:#6cc9cf; --you-soft:#16383b;
+  --ok:#7fcf95; --ok-soft:#1b3323; --bad:#f09a9a; --bad-soft:#3b1f1f; --code:#262b36;
+}}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif}
+button,input,select{font:inherit;color:inherit}
+h1,h2,h3,.ui{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif}
+h1{font-size:1.7rem;margin:0 0 .2rem;letter-spacing:-.01em}
+h2{font-size:1.45rem;margin:0 0 .4rem;letter-spacing:-.01em}
+h3{font-size:1rem;margin:1.4rem 0 .4rem}
+p{margin:.5rem 0}
+code,pre{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-size:.88em}
+code{background:var(--code);padding:.08em .35em;border-radius:4px}
+.layout{display:grid;grid-template-columns:250px 1fr;min-height:100vh}
+nav{border-right:1px solid var(--line);padding:1.4rem 1rem;position:sticky;top:0;align-self:start;height:100vh;overflow:auto}
+nav .brand{font-weight:700;font-size:.95rem}
+nav .sub{color:var(--soft);font-size:.8rem;margin-bottom:1rem}
+nav button{display:flex;gap:.6rem;align-items:center;width:100%;text-align:left;background:none;border:0;padding:.5rem .6rem;border-radius:8px;cursor:pointer;font-size:.92rem}
+nav button:hover{background:var(--code)}
+nav button[aria-current="true"]{background:var(--accent-soft);color:var(--accent);font-weight:600}
+nav .dot{width:1.35rem;height:1.35rem;border-radius:50%;border:1.5px solid var(--line);display:grid;place-items:center;font-size:.7rem;flex:none}
+nav button.done .dot{background:var(--ok);border-color:var(--ok);color:var(--panel)}
+.bar{height:6px;background:var(--line);border-radius:3px;margin:.9rem 0 .3rem;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--ok);width:0;transition:width .3s}
+main{padding:2rem clamp(1rem,4vw,3.5rem) 4rem;max-width:900px}
+section{display:none}
+section.on{display:block}
+.lead{color:var(--soft);font-size:1.05rem;max-width:62ch}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:1rem 1.1rem;margin:.8rem 0}
+.grid{display:grid;gap:.8rem;grid-template-columns:repeat(auto-fit,minmax(210px,1fr))}
+.tag{display:inline-block;font-size:.72rem;padding:.1rem .5rem;border-radius:99px;border:1px solid var(--line);color:var(--soft);margin-right:.3rem}
+.tag.you{background:var(--you-soft);color:var(--you);border-color:transparent}
+.tag.auto{background:var(--accent-soft);color:var(--accent);border-color:transparent}
+.you-box{background:var(--you-soft);border-left:4px solid var(--you);border-radius:8px;padding:.7rem .9rem;margin:.7rem 0}
+.you-box b{color:var(--you)}
+.cmd{display:flex;align-items:stretch;background:var(--code);border-radius:8px;margin:.5rem 0;overflow:hidden}
+.cmd pre{margin:0;padding:.7rem .9rem;flex:1;overflow:auto;white-space:pre}
+.cmd button{border:0;border-left:1px solid var(--line);background:none;padding:0 .9rem;cursor:pointer;font-size:.8rem}
+.cmd button:hover{background:var(--line)}
+label{display:block;font-size:.82rem;color:var(--soft);margin-top:.6rem}
+input[type=text],input[type=search]{width:100%;padding:.5rem .7rem;border:1px solid var(--line);border-radius:8px;background:var(--panel)}
+.btn{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;background:var(--accent);color:#fff;border:0;border-radius:8px;padding:.55rem 1rem;cursor:pointer;font-weight:600}
+.btn.ghost{background:none;color:var(--ink);border:1px solid var(--line)}
+.btn:disabled{opacity:.4;cursor:default}
+.row{display:flex;gap:.6rem;flex-wrap:wrap;align-items:center}
+.foot{display:flex;justify-content:space-between;margin-top:2rem;border-top:1px solid var(--line);padding-top:1rem}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+/* mapa */
+.map{display:grid;grid-template-columns:1fr auto 1fr auto 1fr;gap:.6rem;align-items:center;margin:1rem 0}
+.map .col{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:.8rem}
+.map .col h4{margin:0 0 .4rem;font:600 .8rem -apple-system,"Segoe UI",sans-serif;color:var(--soft);text-transform:uppercase;letter-spacing:.05em}
+.map .arrow{color:var(--soft);font-size:1.3rem}
+.chip{display:inline-block;font:500 .78rem -apple-system,"Segoe UI",sans-serif;padding:.15rem .55rem;border-radius:99px;border:1px solid var(--line);margin:.15rem .15rem 0 0;background:var(--panel)}
+.chip.lit{background:var(--accent);border-color:var(--accent);color:#fff}
+.chip.you.lit{background:var(--you);border-color:var(--you)}
+/* stepper */
+.steps{display:flex;gap:4px;margin:1rem 0 .6rem}
+.steps button{flex:1;height:10px;border:0;border-radius:5px;background:var(--line);cursor:pointer;padding:0}
+.steps button.past{background:var(--ok)}
+.steps button.now{background:var(--accent)}
+.stepcard .n{font:600 .78rem -apple-system,"Segoe UI",sans-serif;color:var(--accent);text-transform:uppercase;letter-spacing:.06em}
+.kv{display:grid;grid-template-columns:8.5rem 1fr;gap:.35rem .8rem;margin-top:.6rem;font-size:.95rem}
+.kv dt{color:var(--soft);font-family:-apple-system,"Segoe UI",sans-serif;font-size:.82rem;padding-top:.15rem}
+.kv dd{margin:0}
+/* acordeón */
+details{background:var(--panel);border:1px solid var(--line);border-radius:10px;margin:.5rem 0;padding:0 1rem}
+summary{cursor:pointer;padding:.75rem 0;font-family:-apple-system,"Segoe UI",sans-serif;font-weight:600;font-size:.95rem}
+details[open]{padding-bottom:.8rem}
+table{border-collapse:collapse;width:100%;font-size:.93rem}
+th,td{text-align:left;padding:.45rem .6rem;border-bottom:1px solid var(--line);vertical-align:top}
+th{font:600 .78rem -apple-system,"Segoe UI",sans-serif;color:var(--soft);text-transform:uppercase;letter-spacing:.04em}
+.q{margin:1rem 0}
+.q .opts button{display:block;width:100%;text-align:left;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:.55rem .8rem;margin:.35rem 0;cursor:pointer}
+.q .opts button.right{background:var(--ok-soft);border-color:var(--ok)}
+.q .opts button.wrong{background:var(--bad-soft);border-color:var(--bad)}
+.q .why{font-size:.9rem;color:var(--soft);min-height:1.2rem}
+.warn{border-left:4px solid var(--accent);background:var(--accent-soft);border-radius:8px;padding:.7rem .9rem;margin:.7rem 0}
+@media (max-width:760px){
+  .layout{grid-template-columns:1fr}
+  nav{position:static;height:auto;border-right:0;border-bottom:1px solid var(--line)}
+  nav .list{display:flex;overflow:auto;gap:.2rem}
+  nav button{white-space:nowrap;width:auto}
+  .map{grid-template-columns:1fr}.map .arrow{transform:rotate(90deg);text-align:center}
+  .kv{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<div class="layout">
+<nav class="ui" aria-label="Capítulos">
+  <div class="brand">Metodología SDD</div>
+  <div class="sub">Tutorial de uso</div>
+  <div class="list" id="navlist"></div>
+  <div class="bar"><i id="bar"></i></div>
+  <div class="sub" id="barlabel"></div>
+</nav>
+<main>
+
+<section id="idea">
+  <h1>Aprende a usar la metodología en 20 minutos</h1>
+  <p class="lead">Desarrollas software con Claude Code repartiendo el trabajo entre 17 roles. Tú hablas con seis; el resto trabaja solo. Este tutorial te enseña qué escribir, a quién y cuándo.</p>
+
+  <h3>Las cuatro ideas</h3>
+  <div class="grid">
+    <div class="card"><b>1. Primero se escribe, después se construye.</b><p>Qué se hace y cómo queda escrito en <code>specs/</code> antes de tocar el código.</p></div>
+    <div class="card"><b>2. Quien hace no se revisa a sí mismo.</b><p>Cada documento y cada cambio de código lo revisa un rol distinto.</p></div>
+    <div class="card"><b>3. Todo pasa por el Director.</b><p>Es el único punto de paso entre roles. Solo coordina.</p></div>
+    <div class="card"><b>4. Tú decides en pocos puntos.</b><p>Defines, apruebas cambios de rumbo y apruebas siempre el despliegue.</p></div>
+  </div>
+
+  <h3>Quién habla con quién</h3>
+  <p>Pulsa un rol para ver qué hace.</p>
+  <div class="map">
+    <div class="col"><h4>Tú</h4><span class="chip you lit">Humano</span></div>
+    <div class="arrow">⇄</div>
+    <div class="col"><h4>Sesiones que abres tú</h4><div id="mapSes"></div></div>
+    <div class="arrow">→</div>
+    <div class="col"><h4>Los lanza el Director</h4><div id="mapSub"></div></div>
+  </div>
+  <div class="card" id="mapInfo" aria-live="polite">Las sesiones conversan contigo. Los demás roles los lanza el Director, trabajan solos y le devuelven su resultado.</div>
+
+  <h3>Las tres carpetas</h3>
+  <table>
+    <tr><th>Carpeta</th><th>Qué es</th></tr>
+    <tr><td><code>specs/</code></td><td>Todo lo escrito: qué, cómo, cuándo y qué pasó. Una sola copia.</td></tr>
+    <tr><td><code>dev/</code></td><td>Donde se escribe el código.</td></tr>
+    <tr><td><code>production/</code></td><td>Donde se despliega. Fuera de git.</td></tr>
+  </table>
+</section>
+
+<section id="instalar">
+  <h2>Instalar el kit</h2>
+  <p class="lead">Escribe tus rutas y copia las órdenes ya preparadas. Se hace desde la terminal.</p>
+  <div class="card">
+    <label for="inProj">Carpeta de tu proyecto</label>
+    <input type="text" id="inProj" value="~/ruta/a/tu/proyecto" spellcheck="false">
+    <label for="inZip">Dónde está el zip del kit</label>
+    <input type="text" id="inZip" value="~/Downloads/sdd-kit-vX.YY.zip" spellcheck="false">
+  </div>
+
+  <h3>Proyecto nuevo</h3>
+  <div class="cmd"><pre id="cNew"></pre><button data-copy="cNew">Copiar</button></div>
+  <div class="warn"><b>No copies el kit con Finder.</b> No muestra ni copia <code>.claude/</code> ni <code>.gitignore</code>, que empiezan por punto. Si faltan, <code>./sdd</code> se para y te dice cómo arreglarlo.</div>
+
+  <h3>Después</h3>
+  <div class="cmd"><pre id="cGit">git init</pre><button data-copy="cGit">Copiar</button></div>
+  <p>Para comprobar que el kit está completo (opcional):</p>
+  <div class="cmd"><pre id="cChk">./sdd check</pre><button data-copy="cChk">Copiar</button></div>
+  <p>Para que las sesiones puedan hablar entre ellas, cada una necesita activo el control remoto (Remote Control) de Claude Code.</p>
+
+  <h3>Proyecto que ya está en marcha</h3>
+  <p>No descomprimas el zip encima: pisarías tu configuración. Usa estas tres líneas.</p>
+  <div class="cmd"><pre id="cUp"></pre><button data-copy="cUp">Copiar</button></div>
+  <p>Después, en la sesión del Director, escribe <code>/update</code> y vuelve a abrir las sesiones que te indique.</p>
+</section>
+
+<section id="definir">
+  <h2>Definir el proyecto</h2>
+  <p class="lead">Se hace una vez, al empezar. Son tres documentos y los escribes tú conversando.</p>
+  <div id="defSteps"></div>
+  <div class="you-box"><b>Consejo.</b> PM, Arquitecto y Director se quedan abiertos todo el proyecto. Abre cada uno en su propia terminal.</div>
+</section>
+
+<section id="incremento">
+  <h2>Un incremento, paso a paso</h2>
+  <p class="lead">Un incremento es una feature, o varias simples, que se implementa de una vez. Van en serie. Avanza y mira quién actúa y qué te toca a ti.</p>
+  <div class="steps" id="stepBar" role="tablist" aria-label="Pasos del incremento"></div>
+  <div id="stepRoles" class="ui"></div>
+  <div class="card stepcard" id="stepCard" aria-live="polite"></div>
+  <div class="row"><button class="btn ghost" id="stPrev">← Anterior</button><button class="btn" id="stNext">Siguiente →</button></div>
+  <h3>Todo queda en un fichero</h3>
+  <p>Lo que pasa en el incremento se anota en <code>specs/increments/NN-nombre/result.md</code>: pasos, desviaciones, pruebas y hallazgos.</p>
+</section>
+
+<section id="roles">
+  <h2>Los 17 roles</h2>
+  <p class="lead">No hace falta memorizarlos. Te basta con saber cuáles abres tú.</p>
+  <div class="row ui" id="roleFilter"></div>
+  <div class="grid" id="roleGrid" style="margin-top:.8rem"></div>
+</section>
+
+<section id="decides">
+  <h2>Cuándo se te pide algo</h2>
+  <p class="lead">El resto del tiempo el trabajo avanza sin ti.</p>
+  <table>
+    <tr><th>Momento</th><th>Qué haces tú</th></tr>
+    <tr><td><code>scope.md</code>, <code>architecture.md</code>, <code>roadmap.md</code></td><td>Los escribes con el PM y el Arquitecto</td></tr>
+    <tr><td><code>increment.md</code> y <code>design.md</code></td><td>Los escribes con el Analista</td></tr>
+    <tr><td>Revisiones del PM y del Arquitecto</td><td>Solo te preguntan si proponen cambios o rechazan</td></tr>
+    <tr><td>Un cambio de alcance o de arquitectura</td><td>Lo apruebas</td></tr>
+    <tr><td>El panel necesita más pasadas de las previstas</td><td>Ves lo encontrado y autorizas cada pasada adicional</td></tr>
+    <tr><td>Una corrección quiere añadir componentes nuevos</td><td>Decides tú</td></tr>
+    <tr><td>Investigación</td><td>Das permiso para empezar y decides sobre el veredicto</td></tr>
+    <tr><td>Diferencias en una revisión de alineamiento</td><td>Decides qué hacer</td></tr>
+    <tr><td>Priorizar bugs de producción</td><td>Ayudas al Director</td></tr>
+    <tr><td>Commit y push</td><td>Nada: recibes un aviso breve</td></tr>
+    <tr><td><b>Desplegar y revertir</b></td><td><b>Lo apruebas siempre, sin excepción</b></td></tr>
+  </table>
+
+  <h3>Teléfono y correo</h3>
+  <p>El Director habla con tus sesiones de dos maneras, para no interrumpirte más de lo necesario.</p>
+  <div class="grid">
+    <div class="card"><b>Teléfono</b><p>Un mensaje que entra en la conversación abierta. Interrumpe. Para lo que tiene un incremento parado, lo urgente y la confirmación antes de cerrar.</p></div>
+    <div class="card"><b>Correo</b><p>Queda escrito en <code>specs/inbox/&lt;rol&gt;.md</code>. No interrumpe. La sesión lo lee cuando tú escribes <code>/mail</code>.</p></div>
+  </div>
+  <div class="you-box"><b>Tú decides qué va por cada canal.</b> Díselo al Director: «las desviaciones, por correo». Lo guarda en <code>sdd.yml</code> y vale desde ese momento.</div>
+</section>
+
+<section id="situaciones">
+  <h2>¿Qué hago si…?</h2>
+  <p class="lead">Busca tu situación.</p>
+  <input type="search" id="faqSearch" placeholder="Buscar: abortar, bug, actualizar, lenta…" aria-label="Buscar situación">
+  <div id="faq" style="margin-top:.8rem"></div>
+  <p id="faqNone" hidden>Nada coincide. El detalle completo está en <code>METHODOLOGY.md</code>.</p>
+</section>
+
+<section id="chuleta">
+  <h2>Chuleta</h2>
+  <p class="lead">Todo lo que escribes, en una página.</p>
+  <h3>En la terminal</h3>
+  <table id="cheatTerm"><tr><th>Orden</th><th>Para qué</th></tr></table>
+  <h3>Dentro de una sesión</h3>
+  <table id="cheatSes"><tr><th>Escribes</th><th>Dónde</th><th>Para qué</th></tr></table>
+  <h3>Ficheros que vas a mirar</h3>
+  <table>
+    <tr><th>Fichero</th><th>Qué encuentras</th></tr>
+    <tr><td><code>specs/roadmap.md</code></td><td>El plan y el estado de cada incremento</td></tr>
+    <tr><td><code>specs/increments/NN-nombre/result.md</code></td><td>Qué pasó en un incremento</td></tr>
+    <tr><td><code>specs/architecture_summary.html</code></td><td>La arquitectura, en visual</td></tr>
+    <tr><td><code>specs/debt.md</code></td><td>Lo que quedó pendiente de mejorar</td></tr>
+    <tr><td><code>specs/decisions.md</code></td><td>Las decisiones tomadas y por qué</td></tr>
+    <tr><td><code>sdd.yml</code></td><td>Tamaño del panel, frecuencia del alineamiento y canales</td></tr>
+    <tr><td><code>METHODOLOGY.md</code></td><td>La metodología completa</td></tr>
+  </table>
+</section>
+
+<section id="prueba">
+  <h2>Comprueba que lo tienes</h2>
+  <p class="lead">Cinco preguntas. Si fallas una, lee la explicación y sigue.</p>
+  <div id="quiz"></div>
+  <div class="card" id="quizEnd" hidden></div>
+</section>
+
+<div class="foot ui"><button class="btn ghost" id="prev">← Anterior</button><button class="btn" id="next">Siguiente →</button></div>
+</main>
+</div>
+
+<script>
+(function(){
+"use strict";
+var $=function(id){return document.getElementById(id)};
+function el(tag,cls,text){var e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e}
+function rich(target,str){ // texto con `código`
+  str.split("`").forEach(function(part,i){target.appendChild(i%2?el("code",null,part):document.createTextNode(part))});
+  return target;
+}
+var store={get:function(k,d){try{var v=localStorage.getItem("sddtut."+k);return v==null?d:JSON.parse(v)}catch(e){return d}},
+           set:function(k,v){try{localStorage.setItem("sddtut."+k,JSON.stringify(v))}catch(e){}}};
+
+/* ---------- navegación ---------- */
+var CH=[["idea","La idea"],["instalar","Instalar"],["definir","Definir el proyecto"],["incremento","Un incremento"],
+        ["roles","Los roles"],["decides","Cuándo decides"],["situaciones","¿Qué hago si…?"],["chuleta","Chuleta"],["prueba","Comprueba"]];
+var seen=store.get("seen",{}), cur=0;
+var navBtns=CH.map(function(c,i){
+  var b=el("button");var d=el("span","dot",String(i+1));b.appendChild(d);b.appendChild(el("span",null,c[1]));
+  b.addEventListener("click",function(){go(i)});$("navlist").appendChild(b);return b;
+});
+function go(i){
+  cur=Math.max(0,Math.min(CH.length-1,i));
+  CH.forEach(function(c,k){$(c[0]).classList.toggle("on",k===cur);
+    navBtns[k].setAttribute("aria-current",k===cur?"true":"false")});
+  seen[CH[cur][0]]=1;store.set("seen",seen);store.set("cur",cur);
+  var n=0;CH.forEach(function(c,k){var d=!!seen[c[0]];if(d)n++;navBtns[k].classList.toggle("done",d&&k!==cur);
+    navBtns[k].firstChild.textContent=(d&&k!==cur)?"✓":String(k+1)});
+  $("bar").style.width=Math.round(100*n/CH.length)+"%";
+  $("barlabel").textContent=n+" de "+CH.length+" capítulos vistos";
+  $("prev").disabled=cur===0;$("next").disabled=cur===CH.length-1;
+  window.scrollTo(0,0);
+}
+$("prev").addEventListener("click",function(){go(cur-1)});
+$("next").addEventListener("click",function(){go(cur+1)});
+
+/* ---------- roles ---------- */
+var ROLES=[
+ {n:"Director",k:"ses",c:"./sdd director",m:"Opus",d:"Coordina. Es el único punto de paso entre roles. No revisa contenido.",w:"decisions.md, debt.md, findings.md, su parte de result.md y el correo de las sesiones"},
+ {n:"PM",k:"ses",c:"./sdd pm",m:"Fable",d:"Define contigo qué se hace. Lleva el plan y revisa lo que se especifica.",w:"scope.md y roadmap.md"},
+ {n:"Arquitecto",k:"ses",c:"./sdd architect",m:"Fable",d:"Define contigo cómo se hace y revisa el diseño de cada incremento.",w:"architecture.md"},
+ {n:"Analista",k:"ses",c:"./sdd analyst",m:"Fable",d:"Uno por incremento. Escribe contigo qué hace el incremento y cómo se implementa.",w:"increment.md y design.md"},
+ {n:"Investigador",k:"ses",c:"./sdd researcher",m:"Fable",d:"Investiga y valida algo cuando hace falta, en cualquier momento.",w:"research.md y sus artefactos"},
+ {n:"Operador",k:"ses",c:"./sdd operator",m:"Opus",d:"Vigila producción y resuelve lo que no requiere cambiar código.",w:"backlog.md"},
+ {n:"Implementador",k:"sub",m:"Opus",d:"Escribe el código y corrige los hallazgos graves.",w:"El código"},
+ {n:"QA",k:"sub",m:"Opus",d:"Escribe cómo se valida; después implementa y ejecuta las pruebas. Interviene siempre.",w:"validate.md y las pruebas"},
+ {n:"Revisor de spec",k:"sub",m:"Opus",d:"Comprueba que se cumple lo pedido y marca lo que sobra.",w:"Su parte de result.md"},
+ {n:"Revisor de código",k:"sub",m:"Opus",d:"Revisa la calidad del código con una comprobación automática. Interviene siempre.",w:"Su parte de result.md"},
+ {n:"Revisor de bugs",k:"sub",m:"Opus",d:"Busca errores. Como mínimo, tres pasadas.",w:"Su parte de result.md"},
+ {n:"Revisor de rendimiento",k:"sub",m:"Opus",d:"Solo si hay un requisito de rendimiento y algo que medir.",w:"Su parte de result.md"},
+ {n:"Revisor de seguridad",k:"sub",m:"Opus",d:"Revisa la seguridad.",w:"Su parte de result.md"},
+ {n:"Documentador",k:"sub",m:"Sonnet",d:"Mantiene el resumen visual de la arquitectura y la guía de usuario.",w:"architecture_summary.html y user_guide.md"},
+ {n:"Release manager",k:"sub",m:"Sonnet",d:"Commits, push, etiquetas y despliegue. Desplegar y revertir, solo con tu aprobación.",w:"Nada en documentos: git y despliegue"},
+ {n:"Soporte",k:"sub",m:"Sonnet",d:"Lleva el registro de los bugs de producción.",w:"bugs.md"},
+ {n:"Revisor de investigación",k:"sub",m:"Opus",d:"Revisa una investigación y da su veredicto. Decides tú.",w:"review.md"}
+];
+var mapChips={};
+ROLES.forEach(function(r){
+  var c=el("button","chip",r.n);c.type="button";c.style.cursor="pointer";
+  c.addEventListener("click",function(){
+    Object.keys(mapChips).forEach(function(k){mapChips[k].classList.remove("lit")});c.classList.add("lit");
+    var box=$("mapInfo");box.textContent="";box.appendChild(el("b",null,r.n+". "));box.appendChild(document.createTextNode(r.d+" "));
+    if(r.c){box.appendChild(document.createTextNode("Lo abres con "));box.appendChild(el("code",null,r.c));box.appendChild(document.createTextNode("."))}
+    else box.appendChild(document.createTextNode("No lo abres tú."));
+  });
+  mapChips[r.n]=c;$(r.k==="ses"?"mapSes":"mapSub").appendChild(c);
+});
+var filt="all";
+[["all","Todos"],["ses","Los abres tú"],["sub","Los lanza el Director"]].forEach(function(f){
+  var b=el("button","btn ghost",f[1]);b.addEventListener("click",function(){filt=f[0];drawRoles()});b.dataset.f=f[0];$("roleFilter").appendChild(b);
+});
+function drawRoles(){
+  Array.prototype.forEach.call($("roleFilter").children,function(b){b.className="btn"+(b.dataset.f===filt?"":" ghost")});
+  var g=$("roleGrid");g.textContent="";
+  ROLES.filter(function(r){return filt==="all"||r.k===filt}).forEach(function(r){
+    var c=el("div","card");c.appendChild(el("b",null,r.n));
+    var t=el("div");t.appendChild(el("span","tag "+(r.k==="ses"?"you":"auto"),r.k==="ses"?"Sesión":"Subagente"));t.appendChild(el("span","tag","Modelo: "+r.m));c.appendChild(t);
+    c.appendChild(el("p",null,r.d));
+    var p=el("p");p.style.fontSize=".88rem";p.style.color="var(--soft)";p.textContent="Escribe: "+r.w;c.appendChild(p);
+    if(r.c){var k=el("code",null,r.c);c.appendChild(k)}
+    g.appendChild(c);
+  });
+}
+drawRoles();
+
+/* ---------- instalar ---------- */
+function drawCmd(){
+  var p=$("inProj").value.trim()||"~/ruta/a/tu/proyecto", z=$("inZip").value.trim()||"~/Downloads/sdd-kit-vX.YY.zip";
+  function q(s){return /\s/.test(s)?'"'+s.replace(/^~\//,'$HOME/')+'"':s}
+  $("cNew").textContent="unzip "+q(z)+" -d "+q(p)+"\ncd "+q(p);
+  $("cUp").textContent="cd "+q(p)+"\nunzip -o "+q(z)+" sdd -d .\n./sdd upgrade "+q(z);
+  store.set("proj",$("inProj").value);store.set("zip",$("inZip").value);
+}
+$("inProj").value=store.get("proj",$("inProj").value);$("inZip").value=store.get("zip",$("inZip").value);
+$("inProj").addEventListener("input",drawCmd);$("inZip").addEventListener("input",drawCmd);drawCmd();
+function copyText(t,btn){
+  function ok(){var o=btn.textContent;btn.textContent="Copiado";setTimeout(function(){btn.textContent=o},1200)}
+  function fallback(){var a=document.createElement("textarea");a.value=t;document.body.appendChild(a);a.select();try{document.execCommand("copy");ok()}catch(e){}a.remove()}
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(ok,fallback);else fallback();
+}
+document.addEventListener("click",function(e){var b=e.target.closest("[data-copy]");if(b)copyText($(b.dataset.copy).textContent,b);
+  var c=e.target.closest("[data-text]");if(c)copyText(c.dataset.text,c)});
+
+/* ---------- definir ---------- */
+[["Abre el PM y cuéntale qué quieres construir","./sdd pm","Conversa con él hasta tener `specs/scope.md`: qué se va a hacer."],
+ ["Abre el Arquitecto","./sdd architect","Escribe con él `specs/architecture.md`: cómo se va a hacer."],
+ ["Vuelve al PM","","Escribe con él `specs/roadmap.md`: el plan, partido en incrementos."],
+ ["Abre el Director","./sdd director","A partir de aquí coordina él. La primera vez lanza el commit de estos tres documentos."]
+].forEach(function(s,i){
+  var c=el("div","card");c.appendChild(el("b",null,(i+1)+". "+s[0]));
+  if(s[1]){var w=el("div","cmd"),p=el("pre",null,s[1]),b=el("button",null,"Copiar");b.dataset.text=s[1];w.appendChild(p);w.appendChild(b);c.appendChild(w)}
+  c.appendChild(rich(el("p"),s[2]));$("defSteps").appendChild(c);
+});
+
+/* ---------- incremento ---------- */
+var STEPS=[
+ {t:"El Director abre el incremento",r:["Director","PM"],y:"Dile al Director que abra el siguiente incremento del roadmap. Si quieres panel rápido, díselo ahora.",h:"El Director crea `result.md` y pide al PM que lo marque en curso.",o:"`result.md`; estado en `roadmap.md`"},
+ {t:"Escribes la especificación con un Analista",r:["Analista"],y:"Abre un Analista con `./sdd analyst` y escribe con él qué hace el incremento y cómo se implementa.",h:"El Analista entrega los dos documentos al Director.",o:"`increment.md` y `design.md`"},
+ {t:"PM y Arquitecto revisan",r:["Director","PM","Arquitecto"],y:"Nada, salvo que propongan cambios o rechacen: entonces te preguntan.",h:"El PM revisa `increment.md`; el Arquitecto, `design.md`, y actualiza la arquitectura. La petición les llega por teléfono a sus sesiones.",o:"`architecture.md` al día"},
+ {t:"El QA escribe cómo se valida",r:["QA","PM"],y:"Nada.",h:"El QA escribe `validate.md` antes de que exista código. Lo revisa el PM.",o:"`validate.md`"},
+ {t:"Commit de las specs",r:["Release manager"],y:"Nada: recibes un aviso breve.",h:"Primer commit del incremento, antes de implementar. El Director elige los roles del panel.",o:"Commit en git"},
+ {t:"El Implementador implementa",r:["Implementador","Director"],y:"Solo si hay una desviación que cambia el alcance o la arquitectura: la apruebas.",h:"Implementa y pasa la comprobación automática de calidad. Si se aparta del plan, avisa al Director, que lo lleva al PM o al Arquitecto.",o:"Código en `dev/`"},
+ {t:"El QA prueba",r:["QA"],y:"Nada.",h:"Revisa lo construido, implementa las pruebas y las ejecuta. Las relanza tras cada corrección.",o:"Pruebas y su resultado en `result.md`"},
+ {t:"El panel revisa",r:["Revisor de spec","Revisor de código","Revisor de bugs","Revisor de rendimiento","Revisor de seguridad","Implementador"],y:"Si hacen falta más pasadas de las previstas, ves lo encontrado y autorizas cada una. Puedes autorizar por adelantado que se repita hasta subsanar todo.",h:"Uno detrás de otro: spec, código, bugs, rendimiento y seguridad. Solo lo grave bloquea: lo corrige el Implementador y se revisa otra vez.",o:"Hallazgos en `result.md`"},
+ {t:"Confirmación antes de cerrar",r:["Director","PM","Arquitecto","Analista"],y:"Verás entrar una llamada del Director en tus sesiones: leen su correo y le confirman que están ok.",h:"El Director llama a las sesiones abiertas que han participado. El PM marca el incremento como cerrado.",o:"Estado en `roadmap.md`"},
+ {t:"Documentación",r:["Documentador"],y:"Nada.",h:"Actualiza el resumen visual de la arquitectura y la guía de usuario.",o:"`architecture_summary.html` y `user_guide.md`"},
+ {t:"Commit de la implementación",r:["Release manager","Director"],y:"Nada: recibes un aviso breve.",h:"Segundo commit y push. El Director copia los hallazgos medios a la deuda.",o:"Commit en git; `debt.md`"},
+ {t:"Despliegue",r:["Release manager"],y:"Apruebas el despliegue. Siempre, sin excepción.",h:"El Release manager te lo propone. Con tu ok, lleva la versión a `production/` y la etiqueta en git.",o:"Una versión nueva en producción"}
+];
+var st=store.get("step",0);if(st<0||st>=STEPS.length)st=0;
+var stBtns=STEPS.map(function(s,i){var b=el("button");b.title=(i+1)+". "+s.t;b.setAttribute("aria-label","Paso "+(i+1)+": "+s.t);
+  b.addEventListener("click",function(){st=i;drawStep()});$("stepBar").appendChild(b);return b});
+function drawStep(){
+  var s=STEPS[st];store.set("step",st);
+  stBtns.forEach(function(b,i){b.className=i<st?"past":i===st?"now":""});
+  var rr=$("stepRoles");rr.textContent="";
+  ROLES.forEach(function(r){if(r.n==="Investigador"||r.n==="Operador"||r.n==="Soporte"||r.n==="Revisor de investigación")return;
+    rr.appendChild(el("span","chip"+(s.r.indexOf(r.n)>=0?" lit":""),r.n))});
+  var c=$("stepCard");c.textContent="";
+  c.appendChild(el("div","n","Paso "+(st+1)+" de "+STEPS.length));c.appendChild(el("h3",null,s.t)).style.marginTop=".2rem";
+  var y=el("div","you-box");y.appendChild(el("b",null,"Tú: "));rich(y,s.y);c.appendChild(y);
+  var dl=el("dl","kv");dl.appendChild(el("dt",null,"Qué pasa"));dl.appendChild(rich(el("dd"),s.h));
+  dl.appendChild(el("dt",null,"Qué queda"));dl.appendChild(rich(el("dd"),s.o));c.appendChild(dl);
+  $("stPrev").disabled=st===0;$("stNext").textContent=st===STEPS.length-1?"Volver al paso 1":"Siguiente →";
+}
+$("stPrev").addEventListener("click",function(){st--;drawStep()});
+$("stNext").addEventListener("click",function(){st=st===STEPS.length-1?0:st+1;drawStep()});
+drawStep();
+
+/* ---------- situaciones ---------- */
+var FAQ=[
+ ["Un incremento en marcha ya no tiene sentido","Pídele al Director que lo aborte. Antes de hacer nada te confirma qué se pierde: se descartan el código y las specs del incremento, y el PM lo marca como abortado. Se conserva su `result.md`. Un incremento cerrado o desplegado no se aborta.","abortar cancelar parar descartar"],
+ ["Una sesión lleva mucho abierta y rinde peor","Escribe `/rotate` en esa sesión. Cierra lo que tenga a medias y deja notas para la siguiente. Después abre una nueva con `./sdd <rol>`: lee las notas sola. Mejor hacerlo justo después de un incremento.","rotar lenta contexto reiniciar olvida"],
+ ["Hay una versión nueva del kit","En la terminal, las tres líneas del capítulo Instalar (`./sdd upgrade`). Después, `/update` en el Director y vuelve a abrir las sesiones que te diga. No descomprimas el zip encima del proyecto.","actualizar upgrade update versión"],
+ ["Me interrumpen demasiado las sesiones","Dile al Director qué quieres que vaya por correo, por ejemplo «las desviaciones, por correo». Lo guarda en `sdd.yml`. Cada 4 incrementos te da un recuento de llamadas y correos para decidir con datos.","teléfono correo canal interrumpir channels"],
+ ["Una sesión tiene correo pendiente","Cuando termines lo que estés hablando con ella, escribe `/mail`. Te dice qué le piden, lo atiende, contesta al Director y borra la entrada.","mail correo inbox pendiente"],
+ ["Quiero que un incremento pequeño vaya más rápido","Pide panel rápido: solo QA, Revisor de código y Revisor de bugs, con una pasada cada uno. Díselo al Director al abrir el incremento, o anótalo con el PM en el roadmap como `panel: rapido`. Para todo el proyecto, cambia `panel` en `sdd.yml`.","rápido panel pasadas lento"],
+ ["Hay un fallo en producción","Abre el Operador con `./sdd operator`. Resuelve lo que no requiere cambiar código. Lo que sí lo requiere pasa al Director y entra como un incremento normal: no hay vía rápida.","bug producción error caída operador soporte"],
+ ["Un despliegue ha salido mal","Pide revertir. Lo hace el Release manager, a través del Director, y siempre con tu aprobación: vuelve a la versión etiquetada anterior.","revertir rollback despliegue"],
+ ["Tengo una idea de mejora","Cuéntasela al PM. Es la única puerta de entrada al roadmap: decide contigo si entra y la añade como incremento nuevo.","mejora feature idea roadmap"],
+ ["No sé si algo es viable y quiero probarlo antes","Abre un Investigador con `./sdd researcher`. Escribe sus hallazgos, un revisor da su veredicto y decides tú.","investigar investigación probar viable backtest"],
+ ["El Director dice que toca revisión de alineamiento","Cada 4 incrementos, y al final, el Arquitecto comprueba que el código sigue su diseño y el PM que se ha construido lo pedido. El siguiente incremento espera. Si hay diferencias, te las cuentan y decides tú.","alineamiento alignment diferencias"],
+ ["Quiero saber en qué punto está todo","Mira `specs/roadmap.md` para el plan y el `result.md` del incremento en curso para el detalle. O pregúntale al Director.","estado progreso dónde"],
+ ["`./sdd` se para diciendo que faltan ficheros","El kit se copió sin los ficheros que empiezan por punto. Sigue lo que te indica: ejecutar `./sdd upgrade` con el zip del kit.","error faltan .claude gitignore finder"],
+ ["PM o Arquitecto no están de acuerdo con un documento","Te preguntan a ti. Lo habláis con el Director y se decide. Si sale una decisión, queda en `specs/decisions.md`.","rechazo cambios desacuerdo revisión"]
+];
+var faqEls=FAQ.map(function(f){var d=el("details"),s=el("summary",null,f[0]);d.appendChild(s);d.appendChild(rich(el("div"),f[1]));$("faq").appendChild(d);return d});
+function norm(s){return s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"")}
+$("faqSearch").addEventListener("input",function(){
+  var q=norm(this.value.trim()),n=0;
+  FAQ.forEach(function(f,i){var hit=!q||norm(f.join(" ")).indexOf(q)>=0;faqEls[i].hidden=!hit;if(hit)n++;faqEls[i].open=!!q&&hit&&n<=2});
+  $("faqNone").hidden=n>0;
+});
+
+/* ---------- chuleta ---------- */
+function cmdCell(t){var td=el("td"),c=el("code",null,t);td.appendChild(c);return td}
+[["./sdd pm","Abre el PM"],["./sdd architect","Abre el Arquitecto"],["./sdd director","Abre el Director"],["./sdd analyst","Abre un Analista, uno por incremento"],
+ ["./sdd researcher","Abre un Investigador"],["./sdd operator","Abre el Operador"],["./sdd check","Comprueba que el kit está completo"],
+ ["./sdd upgrade <zip>","Actualiza el kit de un proyecto en marcha"],["./sdd","Recuerda las órdenes"]
+].forEach(function(r){var tr=el("tr");tr.appendChild(cmdCell(r[0]));tr.appendChild(el("td",null,r[1]));$("cheatTerm").appendChild(tr)});
+[["/mail","Cualquier sesión","Que lea y atienda su correo"],["/rotate","La sesión que vas a sustituir","Que cierre lo pendiente y deje notas para la siguiente"],
+ ["/update","Director","Rotar todas las sesiones tras actualizar el kit"]
+].forEach(function(r){var tr=el("tr");tr.appendChild(cmdCell(r[0]));tr.appendChild(el("td",null,r[1]));tr.appendChild(el("td",null,r[2]));$("cheatSes").appendChild(tr)});
+
+/* ---------- prueba ---------- */
+var QUIZ=[
+ ["¿Quién puede desplegar en producción?",["El Director, cuando el panel termina","El Release manager, siempre con tu aprobación","El Operador, que es quien trabaja en producción"],1,"Desplegar y revertir los hace el Release manager y requieren tu aprobación siempre, sin excepción."],
+ ["El Director deja correo a tu sesión del PM. ¿Cuándo lo lee?",["En cuanto llega","Cuando tú escribes `/mail` en esa sesión","Al cerrar el incremento, automáticamente"],1,"El correo no interrumpe: la sesión solo lo lee cuando tú se lo pides con `/mail`."],
+ ["¿Quién escribe en `roadmap.md`?",["Solo el PM","El PM y el Director","Cualquier sesión"],0,"El PM en exclusiva. El Director le pide los cambios de estado."],
+ ["En producción aparece un fallo que requiere cambiar código. ¿Qué pasa?",["El Operador lo arregla directamente","Hay una vía rápida sin panel","Entra como un incremento normal"],2,"No hay vía rápida: pasa por el Director y sigue el flujo de un incremento."],
+ ["Sale una versión nueva del kit. ¿Cómo la instalas en un proyecto en marcha?",["Descomprimes el zip encima del proyecto","Con `./sdd upgrade` y después `/update` en el Director","Arrastrando las carpetas con Finder"],1,"`./sdd upgrade` sustituye solo las piezas del kit y no toca tu configuración ni tus specs."]
+];
+var score={};
+QUIZ.forEach(function(q,qi){
+  var box=el("div","card q");box.appendChild(rich(el("b"),(qi+1)+". "+q[0]));
+  var opts=el("div","opts"),why=el("div","why");
+  q[1].forEach(function(o,oi){var b=el("button");rich(b,o);b.addEventListener("click",function(){
+    if(score[qi]!=null)return;score[qi]=oi===q[2]?1:0;
+    Array.prototype.forEach.call(opts.children,function(x,xi){x.disabled=true;if(xi===q[2])x.classList.add("right")});
+    if(oi!==q[2])b.classList.add("wrong");why.textContent="";rich(why,(oi===q[2]?"Correcto. ":"No. ")+q[3]);
+    if(Object.keys(score).length===QUIZ.length){var n=0;for(var k in score)n+=score[k];var e=$("quizEnd");e.hidden=false;
+      e.textContent=n+" de "+QUIZ.length+". "+(n===QUIZ.length?"Ya puedes empezar: instala el kit y abre el PM.":"Repasa los capítulos de las que has fallado y empieza cuando quieras.")}
+  });opts.appendChild(b)});
+  box.appendChild(opts);box.appendChild(why);$("quiz").appendChild(box);
+});
+
+go(store.get("cur",0));
+})();
+</script>
+</body>
+</html>

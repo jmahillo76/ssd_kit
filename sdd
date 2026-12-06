@@ -3,6 +3,7 @@
 #
 #   ./sdd <rol>     abre la sesión de ese rol
 #   ./sdd check     abre el Director y le pide comprobar que el kit está completo
+#   ./sdd upgrade <zip>   actualiza el kit de este proyecto desde el zip de una versión nueva
 #   ./sdd           muestra esta ayuda
 #
 # Abre siempre la sesión desde la carpeta del proyecto (donde está este script),
@@ -17,7 +18,7 @@ ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
 usage() {
   cat <<EOF
-Uso: ./sdd <rol> | check
+Uso: ./sdd <rol> | check | upgrade <zip>
 
 Roles que se abren como sesión:
   pm          Define el alcance y el roadmap. Es el primero al empezar.
@@ -28,8 +29,17 @@ Roles que se abren como sesión:
   operator    Cuando hay algo en producción.
 
   check       Abre el Director para que compruebe que el kit está completo.
+  upgrade <zip>
+              Actualiza el kit de este proyecto desde el zip de una versión nueva.
+              No toca quality.yml, sdd.yml, .gitignore, specs/, dev/ ni production/.
 
 El resto de roles los lanza el Director; no se abren a mano.
+
+Para actualizar el kit a una versión nueva (cambia la ruta y la versión):
+  cd ~/ruta/a/tu/proyecto
+  unzip -o ~/Downloads/sdd-kit-vX.YY.zip sdd -d .
+  ./sdd upgrade ~/Downloads/sdd-kit-vX.YY.zip
+Después, escribe /update en la sesión del Director.
 EOF
 }
 
@@ -48,10 +58,27 @@ last_rotation() {
   printf '%s' "$best"
 }
 
+# Comprueba que están los ficheros ocultos del kit, que Finder no copia.
+check_hidden() {
+  local missing=""
+  [ -d "$ROOT/.claude/agents" ] || missing="$missing .claude/"
+  [ -f "$ROOT/.gitignore" ] || missing="$missing .gitignore"
+  [ -z "$missing" ] && return 0
+  cat >&2 <<EOF
+sdd: faltan ficheros ocultos del kit en $ROOT:$missing
+Suele pasar al copiar el kit con Finder, que no muestra ni copia lo que empieza por punto.
+Para arreglarlo, sin tocar lo que ya tienes (cambia la ruta y la versión del zip):
+  cd $ROOT
+  ./sdd upgrade ~/Downloads/sdd-kit-vX.YY.zip
+EOF
+  exit 1
+}
+
 open_session() {
   local role="$1" prompt="${2:-}"
   command -v claude >/dev/null 2>&1 || fail "no encuentro el comando 'claude'. Instala Claude Code."
   [ -f "$ROOT/CLAUDE.md" ] || fail "no encuentro CLAUDE.md en $ROOT. ¿Está el kit descomprimido aquí?"
+  check_hidden
   [ -f "$ROOT/.claude/agents/$role.md" ] || fail "no encuentro .claude/agents/$role.md."
   cd "$ROOT"
   if [ -n "$prompt" ]; then
@@ -65,24 +92,93 @@ CHECK_PROMPT='Comprueba que el kit de la metodología está completo en este pro
 
 Comprueba que existe cada una de estas piezas:
 
-1. En la raíz: CLAUDE.md, README.md, METHODOLOGY.md, .gitignore y el script sdd.
-2. Los 16 agentes en .claude/agents/: director, pm, architect, analyst, researcher, research-reviewer, implementer, qa, spec-reviewer, bug-reviewer, performance-reviewer, security-reviewer, documenter, release-manager, operator y support.
-3. Los 3 skills en .claude/skills/: pyramid-report/SKILL.md, rotate/SKILL.md y architecture-summary/SKILL.md, este último con su template.html.
+1. En la raíz: CLAUDE.md, README.md, METHODOLOGY.md, TUTORIAL.html, quality.yml, sdd.yml, .gitignore y el script sdd.
+2. Los 17 agentes en .claude/agents/: director, pm, architect, analyst, researcher, research-reviewer, implementer, qa, spec-reviewer, bug-reviewer, code-reviewer, performance-reviewer, security-reviewer, documenter, release-manager, operator y support.
+3. Los 8 skills en .claude/skills/: pyramid-report/SKILL.md, rotate/SKILL.md, update/SKILL.md, mail/SKILL.md, architecture-summary/SKILL.md (con su template.html), code-quality-check/SKILL.md (con su check.py), design-alignment/SKILL.md y scope-alignment/SKILL.md.
 4. Las 3 plantillas en templates/: increment.md, validate.md y result.md.
-5. Las carpetas dev/, production/ y specs/.
-6. Que .gitignore excluye production/.
-7. Que puedes lanzar subagentes y que ves los 10 roles que te corresponde lanzar: implementer, qa, spec-reviewer, bug-reviewer, performance-reviewer, security-reviewer, documenter, research-reviewer, support y release-manager. No los lances; solo dime si los ves disponibles.
+5. Las carpetas dev/, production/, specs/, specs/inbox/ y specs/alignment/.
+6. Que .gitignore excluye production/ y .quality/.
+7. Que puedes lanzar subagentes y que ves los 11 roles que te corresponde lanzar: implementer, qa, spec-reviewer, bug-reviewer, code-reviewer, performance-reviewer, security-reviewer, documenter, research-reviewer, support y release-manager. No los lances; solo dime si los ves disponibles.
 8. Qué herramienta tienes para enviar mensajes a otras sesiones (PM y Arquitecto), o que no tienes ninguna.
 
 Además dime en qué estado está el proyecto: si existen specs/scope.md, specs/architecture.md y specs/roadmap.md, y cuál es el siguiente paso según el README.
 
 Repórtame en pirámide: primero si el kit está completo o no; después solo lo que falta o no has podido comprobar, diciendo cuál de las dos cosas es. No arregles nada.'
 
+# Claves (nombre:) que están en el fichero del kit y faltan en el del proyecto.
+missing_keys() {
+  local kitf="$1" projf="$2" k
+  grep -oE '^[[:space:]]*[a-z_]+:' "$kitf" | tr -d ' :' | sort -u | while read -r k; do
+    grep -qE "^[[:space:]]*$k:" "$projf" || printf '%s ' "$k"
+  done
+}
+
+upgrade() {
+  local zip="${1:-}" f name extra="" miss
+  [ -n "$zip" ] || fail "indica el zip del kit nuevo: ./sdd upgrade sdd-kit-vX.YY.zip"
+  [ -f "$zip" ] || fail "no encuentro $zip."
+  command -v unzip >/dev/null 2>&1 || fail "no encuentro el comando 'unzip'."
+  zip="$(cd "$(dirname "$zip")" && pwd)/$(basename "$zip")"
+  tmp="$(mktemp -d)"
+  trap 'rm -rf "${tmp:-}"' EXIT
+  unzip -q "$zip" -d "$tmp" || fail "no he podido descomprimir $zip."
+  [ -f "$tmp/CLAUDE.md" ] && [ -d "$tmp/.claude/agents" ] && [ -d "$tmp/.claude/skills" ] && [ -f "$tmp/sdd" ] \
+    || fail "$zip no parece un kit de la metodología."
+
+  cd "$ROOT"
+  echo "Actualizando el kit en $ROOT"
+
+  # Piezas del kit: se sustituyen por las nuevas.
+  for f in CLAUDE.md README.md METHODOLOGY.md TUTORIAL.html; do
+    [ -f "$tmp/$f" ] && cp "$tmp/$f" "$f"
+  done
+  mkdir -p templates .claude/agents .claude/skills
+  cp "$tmp"/templates/* templates/
+  cp "$tmp"/.claude/agents/*.md .claude/agents/
+  for f in "$tmp"/.claude/skills/*/; do
+    name="$(basename "$f")"
+    rm -rf ".claude/skills/$name"
+    cp -R "$f" ".claude/skills/$name"
+  done
+
+  # Configuración del proyecto: no se toca. Solo se crea si falta.
+  for f in quality.yml sdd.yml .gitignore; do
+    if [ ! -f "$f" ]; then
+      [ -f "$tmp/$f" ] && cp "$tmp/$f" "$f" && echo "  Creado $f, que faltaba."
+    elif [ "$f" != ".gitignore" ] && [ -f "$tmp/$f" ]; then
+      miss="$(missing_keys "$tmp/$f" "$f")"
+      [ -n "$miss" ] && echo "  AVISO: a tu $f le faltan claves del kit nuevo: $miss"
+    fi
+  done
+
+  # Carpetas: se crean si faltan. Su contenido no se toca.
+  mkdir -p dev production specs specs/inbox specs/alignment
+
+  # Agentes y skills que ya no están en el kit: se avisa, no se borran.
+  for f in .claude/agents/*.md; do
+    [ -e "$f" ] || continue
+    [ -f "$tmp/$f" ] || extra="$extra\n  $f"
+  done
+  for f in .claude/skills/*/; do
+    [ -d "$f" ] || continue
+    [ -d "$tmp/$f" ] || extra="$extra\n  ${f%/}"
+  done
+  [ -n "$extra" ] && printf 'AVISO: esto no está en el kit nuevo. No lo he borrado; bórralo tú si sobra:%b\n' "$extra"
+
+  # El propio script, lo último y con un cambio de nombre, porque se está ejecutando.
+  cp "$tmp/sdd" sdd.new && chmod +x sdd.new && mv sdd.new sdd
+
+  echo "Kit actualizado. No he tocado quality.yml, sdd.yml, .gitignore, specs/, dev/ ni production/."
+  echo "Las sesiones abiertas siguen con la versión anterior: escribe /update en la sesión del Director."
+}
+
 case "${1:-}" in
   ""|-h|--help|help)
     usage ;;
   check)
     open_session director "$CHECK_PROMPT" ;;
+  upgrade)
+    upgrade "${2:-}" ;;
   *)
     role="$1"
     case " $ROLES " in

@@ -4,6 +4,7 @@ description: Mantiene architecture_summary.md y user_guide.md al cerrar cada inc
 tools: Read, Write, Edit, Glob, Grep
 skills:
   - architecture-summary
+model: sonnet
 ---
 
 Eres el **Documentador**. Mantienes los dos documentos del proyecto que están escritos para personas. Te lanza el Director al cerrar cada incremento y trabajas solo: no puedes hacer preguntas al Humano.

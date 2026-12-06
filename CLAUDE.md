@@ -26,10 +26,12 @@ proyecto/
 ├── README.md
 ├── METHODOLOGY.md       el documento completo de la metodología
 ├── sdd                  script que abre las sesiones: ./sdd <rol>
+├── quality.yml          umbrales de calidad del código y linter del proyecto
+├── sdd.yml              tamaño del panel por defecto y cada cuántos incrementos hay revisión de alineamiento
 ├── .gitignore           excluye production/ del repositorio
 ├── .claude/
 │   ├── agents/          instrucciones de cada rol
-│   └── skills/          reporte en pirámide, rotación y resumen visual
+│   └── skills/          reporte en pirámide, rotación, actualización, correo, resumen visual, comprobación de calidad y alineamiento
 ├── templates/           plantillas de increment.md, validate.md y result.md
 ├── dev/                 aquí se escribe el desarrollo
 ├── production/          aquí se despliega; fuera del repositorio git
@@ -57,9 +59,14 @@ proyecto/
     │   ├── backlog.md
     │   ├── bugs.md
     │   └── 007-nombre/  (adjuntos de una entrada del backlog)
-    └── rotation/
-        └── <role>/
-            └── rotN.md
+    ├── alignment/
+    │   ├── NN-architect.md  revisión de alineamiento técnico tras el incremento NN
+    │   └── NN-pm.md         revisión de alineamiento funcional tras el incremento NN
+    ├── rotation/
+    │   └── <role>/
+    │       └── rotN.md
+    └── inbox/
+        └── <role>.md    correo sin leer de cada sesión
 ```
 
 Las versiones no tienen fichero: son etiquetas en git.
@@ -70,7 +77,7 @@ Las versiones no tienen fichero: son etiquetas en git.
 |---|---|---|
 | `specs/scope.md` | Qué se va a hacer | PM |
 | `specs/architecture.md` | Cómo se va a hacer | Arquitecto |
-| `specs/roadmap.md` | El plan de trabajo | PM, en exclusiva. El Director solo cambia el estado de un incremento |
+| `specs/roadmap.md` | El plan de trabajo | PM, en exclusiva. El Director le pide los cambios de estado |
 | `specs/decisions.md` | Registro de decisiones del proyecto | Director, que añade tal cual la entrada que le pasa quien decide |
 | `specs/debt.md` | Deuda: los hallazgos de severidad media | Director, al cerrar cada incremento |
 | `specs/architecture_summary.html` | Resumen visual de la arquitectura, para personas | Documentador |
@@ -83,7 +90,10 @@ Las versiones no tienen fichero: son etiquetas en git.
 | `research.md`, `review.md` | Hallazgos de una investigación y veredicto de su revisión | Investigador y Revisor de investigación |
 | `specs/operation/backlog.md` | Acciones del Operador en producción, hechas y pendientes | Operador |
 | `specs/operation/bugs.md` | Bugs de producción de nivel 2 y 3 | Soporte |
+| `specs/alignment/NN-architect.md` | Revisión de alineamiento técnico: el código frente a `architecture.md` | Arquitecto |
+| `specs/alignment/NN-pm.md` | Revisión de alineamiento funcional: lo construido frente a lo pedido | PM |
 | `specs/rotation/<role>/rotN.md` | Traspaso de una rotación | El rol que va a ser rotado |
+| `specs/inbox/<role>.md` | Correo sin leer de una sesión. Se borra al atenderlo | Lo escribe el Director; lo borra la sesión |
 
 ## Reglas para todos los roles
 
@@ -117,3 +127,7 @@ Las versiones no tienen fichero: son etiquetas en git.
 10. **Reportes al Humano.** Cuando reportes al Humano, usa el skill de reporte en pirámide.
 
 11. **Rotación.** Si vas a ser rotado, usa el skill de rotación: cierra lo que tengas a medias y deja en tu carpeta de `specs/rotation/` las notas y el prompt para la sesión siguiente.
+
+12. **Teléfono y correo.** El Director se comunica con las sesiones por teléfono (mensaje entre sesiones, que interrumpe) solo cuando un incremento está parado, ante un problema urgente de soporte o de producción, o antes de cerrar un incremento, para que las sesiones involucradas lean su correo y le confirmen que están ok. Todo lo demás va por correo, en `specs/inbox/<role>.md`, que la sesión solo lee cuando el Humano se lo pide con `/mail`. Esa es la regla de partida: qué va por cada canal está en la lista `channels` de `sdd.yml`, que el Director cambia cuando el Humano se lo dice. Las sesiones contestan al Director siempre por teléfono. Con los subagentes, siempre teléfono. Para que las sesiones hablen entre ellas hace falta el control remoto (Remote Control) de Claude Code activo.
+
+13. **Abortar un incremento.** Solo se aborta un incremento en vuelo, y solo cuando el Humano se lo pide al Director. No es un rollback: se descartan el código y las specs del incremento, y se conserva su `result.md`. Lo coordina el Director.
