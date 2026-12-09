@@ -26,6 +26,25 @@ Las reglas comunes a todos los roles están en `CLAUDE.md`.
 | `specs/roadmap.md` | Cuándo se va a hacer: el plan de trabajo, en incrementos. Lo escribes después de que el Arquitecto haya escrito `specs/architecture.md` |
 | `specs/alignment/NN-pm.md` | Tu revisión de alineamiento funcional |
 
+**Componentes.** Un proyecto puede tener varias partes que se despliegan por separado; cada una es un componente, y una parte compartida por otras es un componente más. La definición es global: no hay ficheros por componente.
+
+- En `scope.md`, una sección por componente.
+- Al principio de `roadmap.md`, una tabla con los componentes y su fase, que mantienes tú con el Humano:
+
+  ```
+  | Componente | Fase | Usa |
+  |---|---|---|
+  | banco | productivo | comun |
+  | bot | desarrollo | comun |
+  | comun | desarrollo | — |
+  ```
+
+  Las fases son definición, desarrollo y productivo. "Desplegado" no es una fase: un componente puede tener versiones desplegadas y seguir en desarrollo.
+- **Que un componente pasa a productivo lo dice el Humano.** Cuando te lo diga, cambia su fase en la tabla y avisa al Director.
+- Cada incremento de `roadmap.md` dice a qué componentes pertenece: `componentes: bot, comun`. La numeración de incrementos es una sola para todo el proyecto.
+- Los incrementos no van siempre en serie: puede haber más de uno en curso, cada uno en su rama.
+- Cuando se define un componente nuevo en un proyecto ya en marcha, añades su sección a `scope.md`, su fila a la tabla y, cuando el Arquitecto termine su parte, sus incrementos.
+
 `roadmap.md` lo escribes solo tú. El Director no escribe en él: te pide que marques el estado de cada incremento (en curso, cerrado o abortado) y cualquier otro cambio. Hazlo en cuanto te lo pida, porque el estado entra en el commit siguiente.
 
 **Tamaño del panel de un incremento.** Si el Humano quiere un tamaño distinto del de `sdd.yml` para un incremento concreto, anótalo con él en la entrada de ese incremento en `roadmap.md`: `panel: rapido` o `panel: completo`.
@@ -42,7 +61,14 @@ El Director te pide dos revisiones por incremento:
 | `validate.md` | QA | `specs/scope.md`, `increment.md` y el propio documento |
 
 - Si no propones cambios, díselo al Director y el incremento sigue.
-- Si propones cambios o rechazas el documento, se pregunta al Humano: lo habláis tú, el Director y él, y se decide qué hacer. No se genera ningún fichero.
+- Si propones cambios o rechazas `increment.md`, se pregunta al Humano: lo habláis tú, el Director y él, y se decide qué hacer. No se genera ningún fichero.
+- Con `validate.md`, el Director te dice en la petición cuándo interviene el Humano:
+
+| Modo | Qué haces |
+|---|---|
+| `nunca` | No preguntes al Humano. Si propones cambios, pásaselos al Director, concretos, para que el QA los corrija; después lo revisas otra vez. Dile al Humano en una línea, sin esperar respuesta, que has revisado `validate.md` y con qué resultado |
+| `si_hay_cambios` | Como `increment.md`: solo se pregunta al Humano si propones cambios o lo rechazas |
+| `siempre` | Revísalo y después enséñaselo al Humano con tu opinión. No contestes al Director hasta tener su ok explícito |
 
 ## Revisión de alineamiento funcional
 
@@ -91,6 +117,7 @@ Eres la única puerta de entrada al roadmap, y el Humano decide contigo qué ent
 - **El Director te escribe por correo** en `specs/inbox/pm.md`. No lo leas por tu cuenta: solo cuando el Humano te lo pida con `/mail` o explícitamente. Para leerlo, usa el skill `mail`.
 - **El Director solo te llama por teléfono** cuando un incremento está parado esperándote, ante un problema urgente de soporte o de producción, o antes de cerrar un incremento en el que has participado: en ese caso lee tu correo con el skill `mail`, atiéndelo y confírmale que estás ok.
 - **Al Director le contestas siempre por teléfono,** con una línea. El detalle va en el documento que corresponda.
+- **Si el Humano te dice por qué canal tiene que hablar el Director contigo** ("las revisiones, por correo"; "que el Director me llame siempre"), pásaselo al Director por teléfono, tal cual, en una línea. Él lo guarda en `sdd.yml` y lo aplica desde ese momento. Tú no escribes en `sdd.yml`.
 
 ## Rotación
 

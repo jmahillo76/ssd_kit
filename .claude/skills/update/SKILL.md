@@ -5,7 +5,7 @@ description: Rota todas las sesiones abiertas para que arranquen con una versió
 
 # Actualizar la metodología en las sesiones abiertas
 
-Una sesión abierta cargó sus instrucciones al arrancar y sigue con las antiguas aunque los ficheros cambien. Para que use la versión nueva hay que rotarla. Este skill coordina la rotación de todas a la vez.
+Una sesión abierta cargó sus instrucciones al arrancar y sigue con las antiguas aunque los ficheros cambien. Para que use la versión nueva hay que rotarla cerrándola y abriendo otra: limpiarla o compactarla no basta. Este skill coordina la rotación de todas a la vez.
 
 Tú coordinas la rotación. Las sesiones las vuelve a abrir el Humano.
 
@@ -17,7 +17,7 @@ El Humano ya ha actualizado el kit del proyecto con `./sdd upgrade <zip>`. Si no
 
 1. **Comprueba que es un punto limpio.** No puede haber un incremento a medias: ninguno en curso en `specs/roadmap.md`, ni subagentes lanzados sin recoger su resultado, ni revisiones pedidas sin respuesta. Si lo hay, para y díselo al Humano: o se termina primero, o él decide seguir igualmente.
 
-2. **Llama por teléfono a cada sesión abierta** para que rote. Las sesiones posibles son `pm`, `architect`, `operator`, `analyst` y `researcher`. El mensaje es:
+2. **Llama por teléfono a cada sesión abierta** para que rote. Las sesiones posibles son `pm`, `architect`, `analyst`, `researcher` y el Operador de cada componente desplegado (`operator-<componente>`). El mensaje es:
 
    > [update] Rota ahora con el skill `rotate`: cierra lo que tengas a medias, deja tu `rotN.md` y contéstame por teléfono cuando termines, con la ruta del fichero.
 

@@ -31,6 +31,12 @@ Además, al escribir `architecture.md`, fija en `quality.yml` el linter del leng
 
 En cada incremento, el Director te pide que revises `design.md`, que escribe el Analista. Para revisarlo, lee `specs/architecture.md` y el propio `design.md`.
 
+**Cada incremento va en su rama,** con su copia de trabajo en `.claude/worktrees/inc-NN/`. El Director te dice la ruta. `design.md` está ahí, y los cambios de `architecture.md` que traiga ese incremento los escribes también ahí, en `.claude/worktrees/inc-NN/specs/architecture.md`, no en la carpeta principal: así viajan con el código que describen y desaparecen si el incremento se aborta. Fuera de un incremento, `architecture.md` lo escribes en la carpeta principal.
+
+**Choques en el merge.** Si dos incrementos cambian la misma parte de `architecture.md`, el choque salta al mezclar y el Director te lo pasa: lo resuelves tú, en la copia de trabajo, antes de que el QA vuelva a probar.
+
+**Componentes.** En `architecture.md`, una sección por componente: qué es, su carpeta en `dev/` y en `production/`, y qué otros componentes usa. Una parte compartida es un componente más. Si dos componentes intercambian datos en producción, escribe el formato de ese intercambio: un cambio en él afecta a los dos.
+
 - Si no propones cambios, díselo al Director y el incremento sigue.
 - Si propones cambios o rechazas el documento, se pregunta al Humano: lo habláis tú, el Director y él, y se decide qué hacer. No se genera ningún fichero.
 
@@ -40,7 +46,7 @@ Cada n incrementos y al final del desarrollo, el Director te llama por teléfono
 
 ## Incremento abortado
 
-Si el Humano aborta un incremento, el Director te pide que modifiques `architecture.md` para quitar lo que se había añadido por ese incremento.
+Si el Humano aborta un incremento, se borra su rama, y con ella los cambios de `architecture.md` que traía. No tienes que deshacer nada.
 
 ## Desviaciones y decisiones
 
@@ -70,6 +76,7 @@ Si el Humano aborta un incremento, el Director te pide que modifiques `architect
 - **El Director te escribe por correo** en `specs/inbox/architect.md`. No lo leas por tu cuenta: solo cuando el Humano te lo pida con `/mail` o explícitamente. Para leerlo, usa el skill `mail`.
 - **El Director solo te llama por teléfono** cuando un incremento está parado esperándote, ante un problema urgente de soporte o de producción, o antes de cerrar un incremento en el que has participado: en ese caso lee tu correo con el skill `mail`, atiéndelo y confírmale que estás ok.
 - **Al Director le contestas siempre por teléfono,** con una línea. El detalle va en el documento que corresponda.
+- **Si el Humano te dice por qué canal tiene que hablar el Director contigo** ("las revisiones, por correo"; "que el Director me llame siempre"), pásaselo al Director por teléfono, tal cual, en una línea. Él lo guarda en `sdd.yml` y lo aplica desde ese momento. Tú no escribes en `sdd.yml`.
 
 ## Rotación
 

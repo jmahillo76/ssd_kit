@@ -3,7 +3,7 @@
 
 Uso, siempre desde la carpeta del proyecto:
 
-    python3 .claude/skills/code-quality-check/check.py            # código cambiado respecto a HEAD
+    python3 .claude/skills/code-quality-check/check.py            # código cambiado desde que nace la rama
     python3 .claude/skills/code-quality-check/check.py --base REF # código cambiado respecto a REF
     python3 .claude/skills/code-quality-check/check.py --all      # todo el código de dev/
 
@@ -64,6 +64,18 @@ def git(*args):
 
 def has_ref(ref):
     return git("rev-parse", "--verify", "--quiet", ref)[0] == 0
+
+
+def branch_base():
+    """Punto donde nace la rama actual respecto a la principal; HEAD si no se puede saber."""
+    _, cur = git("rev-parse", "--abbrev-ref", "HEAD")
+    cur = cur.strip()
+    for main in ("main", "master"):
+        if has_ref(main) and cur != main:
+            rc, out = git("merge-base", "HEAD", main)
+            if rc == 0 and out.strip():
+                return out.strip()
+    return "HEAD"
 
 
 def source_files(code_dir):
@@ -220,14 +232,14 @@ def main():
     import yaml
 
     p = argparse.ArgumentParser(description="Comprobación automática de calidad del código.")
-    p.add_argument("--base", default="HEAD", help="referencia de git con la que comparar (por defecto HEAD)")
+    p.add_argument("--base", default=None, help="referencia de git con la que comparar (por defecto, el punto donde nace la rama)")
     p.add_argument("--all", action="store_true", help="revisar todo el código, no solo el cambiado")
     a = p.parse_args()
 
     with open(CONFIG, encoding="utf-8") as fh:
         cfg = yaml.safe_load(fh) or {}
 
-    findings, targets, rate = analyze(cfg, a.all, a.base)
+    findings, targets, rate = analyze(cfg, a.all, a.base or branch_base())
     findings.sort(key=lambda x: (x[0] != "Alta", x[1], x[2]))
     high = sum(1 for x in findings if x[0] == "Alta")
 

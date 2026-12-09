@@ -15,7 +15,7 @@ Siempre desde la carpeta del proyecto:
 python3 .claude/skills/code-quality-check/check.py
 ```
 
-- Revisa el código de `dev/` cambiado respecto al último commit, que es el de las specs del incremento: todo el código cambiado desde ahí es del incremento.
+- Revisa el código de `dev/` cambiado desde el punto donde nace la rama del incremento: todo lo cambiado desde ahí es del incremento. Ejecútalo desde la copia de trabajo de la rama (`.claude/worktrees/inc-NN/`).
 - `--base <ref>` compara con otra referencia de git.
 - `--all` revisa todo el código, no solo el cambiado.
 

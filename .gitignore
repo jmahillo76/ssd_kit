@@ -2,3 +2,5 @@
 /production/
 # Entorno local de la comprobación de calidad
 /.quality/
+# Copias de trabajo de las ramas de incremento
+/.claude/worktrees/

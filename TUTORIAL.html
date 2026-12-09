@@ -113,7 +113,7 @@ th{font:600 .78rem -apple-system,"Segoe UI",sans-serif;color:var(--soft);text-tr
 
 <section id="idea">
   <h1>Aprende a usar la metodología en 20 minutos</h1>
-  <p class="lead">Desarrollas software con Claude Code repartiendo el trabajo entre 17 roles. Tú hablas con seis; el resto trabaja solo. Este tutorial te enseña qué escribir, a quién y cuándo.</p>
+  <p class="lead">Desarrollas software con Claude Code repartiendo el trabajo entre 18 roles. Tú hablas con seis; el resto trabaja solo. Este tutorial te enseña qué escribir, a quién y cuándo.</p>
 
   <h3>Las cuatro ideas</h3>
   <div class="grid">
@@ -171,9 +171,9 @@ th{font:600 .78rem -apple-system,"Segoe UI",sans-serif;color:var(--soft);text-tr
 
 <section id="definir">
   <h2>Definir el proyecto</h2>
-  <p class="lead">Se hace una vez, al empezar. Son tres documentos y los escribes tú conversando.</p>
+  <p class="lead">Se hace una vez, al empezar. Son tres documentos y los escribes tú conversando. Si el proyecto tiene partes que se despliegan por separado, cada una es un componente y tiene su sección en ellos.</p>
   <div id="defSteps"></div>
-  <div class="you-box"><b>Consejo.</b> PM, Arquitecto y Director se quedan abiertos todo el proyecto. Abre cada uno en su propia terminal.</div>
+  <div class="you-box"><b>Consejo.</b> Director, PM y Arquitecto se quedan abiertos todo el proyecto. Abre cada uno en su propia terminal.</div>
 </section>
 
 <section id="incremento">
@@ -188,7 +188,7 @@ th{font:600 .78rem -apple-system,"Segoe UI",sans-serif;color:var(--soft);text-tr
 </section>
 
 <section id="roles">
-  <h2>Los 17 roles</h2>
+  <h2>Los 18 roles</h2>
   <p class="lead">No hace falta memorizarlos. Te basta con saber cuáles abres tú.</p>
   <div class="row ui" id="roleFilter"></div>
   <div class="grid" id="roleGrid" style="margin-top:.8rem"></div>
@@ -202,6 +202,7 @@ th{font:600 .78rem -apple-system,"Segoe UI",sans-serif;color:var(--soft);text-tr
     <tr><td><code>scope.md</code>, <code>architecture.md</code>, <code>roadmap.md</code></td><td>Los escribes con el PM y el Arquitecto</td></tr>
     <tr><td><code>increment.md</code> y <code>design.md</code></td><td>Los escribes con el Analista</td></tr>
     <tr><td>Revisiones del PM y del Arquitecto</td><td>Solo te preguntan si proponen cambios o rechazan</td></tr>
+    <tr><td>Revisión de <code>validate.md</code></td><td>Lo que fije <code>validate_humano</code> en <code>sdd.yml</code>: nunca, solo si hay cambios, o tu ok explícito siempre</td></tr>
     <tr><td>Un cambio de alcance o de arquitectura</td><td>Lo apruebas</td></tr>
     <tr><td>El panel necesita más pasadas de las previstas</td><td>Ves lo encontrado y autorizas cada pasada adicional</td></tr>
     <tr><td>Una corrección quiere añadir componentes nuevos</td><td>Decides tú</td></tr>
@@ -218,7 +219,7 @@ th{font:600 .78rem -apple-system,"Segoe UI",sans-serif;color:var(--soft);text-tr
     <div class="card"><b>Teléfono</b><p>Un mensaje que entra en la conversación abierta. Interrumpe. Para lo que tiene un incremento parado, lo urgente y la confirmación antes de cerrar.</p></div>
     <div class="card"><b>Correo</b><p>Queda escrito en <code>specs/inbox/&lt;rol&gt;.md</code>. No interrumpe. La sesión lo lee cuando tú escribes <code>/mail</code>.</p></div>
   </div>
-  <div class="you-box"><b>Tú decides qué va por cada canal.</b> Díselo al Director: «las desviaciones, por correo». Lo guarda en <code>sdd.yml</code> y vale desde ese momento.</div>
+  <div class="you-box"><b>Tú decides qué va por cada canal.</b> Díselo al Director, o a la sesión afectada, que se lo pasa: «las desviaciones, por correo». El Director lo guarda en <code>sdd.yml</code> y vale desde ese momento.</div>
 </section>
 
 <section id="situaciones">
@@ -239,12 +240,13 @@ th{font:600 .78rem -apple-system,"Segoe UI",sans-serif;color:var(--soft);text-tr
   <h3>Ficheros que vas a mirar</h3>
   <table>
     <tr><th>Fichero</th><th>Qué encuentras</th></tr>
-    <tr><td><code>specs/roadmap.md</code></td><td>El plan y el estado de cada incremento</td></tr>
+    <tr><td><code>specs/board.html</code></td><td>El tablero: qué te espera, dónde está el trabajo y el plan</td></tr>
+    <tr><td><code>specs/roadmap.md</code></td><td>Los componentes, el plan y el estado de cada incremento</td></tr>
     <tr><td><code>specs/increments/NN-nombre/result.md</code></td><td>Qué pasó en un incremento</td></tr>
     <tr><td><code>specs/architecture_summary.html</code></td><td>La arquitectura, en visual</td></tr>
     <tr><td><code>specs/debt.md</code></td><td>Lo que quedó pendiente de mejorar</td></tr>
     <tr><td><code>specs/decisions.md</code></td><td>Las decisiones tomadas y por qué</td></tr>
-    <tr><td><code>sdd.yml</code></td><td>Tamaño del panel, frecuencia del alineamiento y canales</td></tr>
+    <tr><td><code>sdd.yml</code></td><td>Tamaño del panel, frecuencia del alineamiento, tu papel en <code>validate.md</code> y canales</td></tr>
     <tr><td><code>METHODOLOGY.md</code></td><td>La metodología completa</td></tr>
   </table>
 </section>
@@ -297,12 +299,12 @@ $("next").addEventListener("click",function(){go(cur+1)});
 
 /* ---------- roles ---------- */
 var ROLES=[
- {n:"Director",k:"ses",c:"./sdd director",m:"Opus",d:"Coordina. Es el único punto de paso entre roles. No revisa contenido.",w:"decisions.md, debt.md, findings.md, su parte de result.md y el correo de las sesiones"},
+ {n:"Director",k:"ses",c:"./sdd director",m:"Opus",d:"Coordina. Es el único punto de paso entre roles. No revisa contenido. Lanza al Analista y a los roles que trabajan solos.",w:"decisions.md, debt.md, findings.md, su parte de result.md y el correo de las sesiones"},
  {n:"PM",k:"ses",c:"./sdd pm",m:"Fable",d:"Define contigo qué se hace. Lleva el plan y revisa lo que se especifica.",w:"scope.md y roadmap.md"},
  {n:"Arquitecto",k:"ses",c:"./sdd architect",m:"Fable",d:"Define contigo cómo se hace y revisa el diseño de cada incremento.",w:"architecture.md"},
- {n:"Analista",k:"ses",c:"./sdd analyst",m:"Fable",d:"Uno por incremento. Escribe contigo qué hace el incremento y cómo se implementa.",w:"increment.md y design.md"},
+ {n:"Analista",k:"ses",c:"./sdd analyst",m:"Fable",d:"Una sola sesión, que reutilizas: entre incrementos la limpias con /clear. Escribe contigo qué hace cada incremento y cómo se implementa.",w:"increment.md y design.md"},
  {n:"Investigador",k:"ses",c:"./sdd researcher",m:"Fable",d:"Investiga y valida algo cuando hace falta, en cualquier momento.",w:"research.md y sus artefactos"},
- {n:"Operador",k:"ses",c:"./sdd operator",m:"Opus",d:"Vigila producción y resuelve lo que no requiere cambiar código.",w:"backlog.md"},
+ {n:"Operador",k:"ses",c:"./sdd operator <componente>",m:"Opus",d:"Uno por componente desplegado. Vigila su componente y resuelve lo que no requiere cambiar código.",w:"El backlog de su componente"},
  {n:"Implementador",k:"sub",m:"Opus",d:"Escribe el código y corrige los hallazgos graves.",w:"El código"},
  {n:"QA",k:"sub",m:"Opus",d:"Escribe cómo se valida; después implementa y ejecuta las pruebas. Interviene siempre.",w:"validate.md y las pruebas"},
  {n:"Revisor de spec",k:"sub",m:"Opus",d:"Comprueba que se cumple lo pedido y marca lo que sobra.",w:"Su parte de result.md"},
@@ -311,7 +313,8 @@ var ROLES=[
  {n:"Revisor de rendimiento",k:"sub",m:"Opus",d:"Solo si hay un requisito de rendimiento y algo que medir.",w:"Su parte de result.md"},
  {n:"Revisor de seguridad",k:"sub",m:"Opus",d:"Revisa la seguridad.",w:"Su parte de result.md"},
  {n:"Documentador",k:"sub",m:"Sonnet",d:"Mantiene el resumen visual de la arquitectura y la guía de usuario.",w:"architecture_summary.html y user_guide.md"},
- {n:"Release manager",k:"sub",m:"Sonnet",d:"Commits, push, etiquetas y despliegue. Desplegar y revertir, solo con tu aprobación.",w:"Nada en documentos: git y despliegue"},
+ {n:"Tablero",k:"sub",m:"Sonnet",d:"Mantiene el tablero del proyecto, con una pestaña por componente.",w:"board.html"},
+ {n:"Release manager",k:"sub",m:"Sonnet",d:"Ramas, commits, merge, push, etiquetas y despliegue. Desplegar y revertir, solo con tu aprobación.",w:"Nada en documentos: git y despliegue"},
  {n:"Soporte",k:"sub",m:"Sonnet",d:"Lleva el registro de los bugs de producción.",w:"bugs.md"},
  {n:"Revisor de investigación",k:"sub",m:"Opus",d:"Revisa una investigación y da su veredicto. Decides tú.",w:"review.md"}
 ];
@@ -363,10 +366,10 @@ document.addEventListener("click",function(e){var b=e.target.closest("[data-copy
   var c=e.target.closest("[data-text]");if(c)copyText(c.dataset.text,c)});
 
 /* ---------- definir ---------- */
-[["Abre el PM y cuéntale qué quieres construir","./sdd pm","Conversa con él hasta tener `specs/scope.md`: qué se va a hacer."],
+[["Abre el Director","./sdd director","Es la primera sesión y se queda abierta todo el proyecto. Mantiene el tablero, `specs/board.html`."],
+ ["Abre el PM y cuéntale qué quieres construir","./sdd pm","Conversa con él hasta tener `specs/scope.md`: qué se va a hacer."],
  ["Abre el Arquitecto","./sdd architect","Escribe con él `specs/architecture.md`: cómo se va a hacer."],
- ["Vuelve al PM","","Escribe con él `specs/roadmap.md`: el plan, partido en incrementos."],
- ["Abre el Director","./sdd director","A partir de aquí coordina él. La primera vez lanza el commit de estos tres documentos."]
+ ["Vuelve al PM","","Escribe con él `specs/roadmap.md`: el plan, partido en incrementos. Después, pídele al Director que abra el primero."]
 ].forEach(function(s,i){
   var c=el("div","card");c.appendChild(el("b",null,(i+1)+". "+s[0]));
   if(s[1]){var w=el("div","cmd"),p=el("pre",null,s[1]),b=el("button",null,"Copiar");b.dataset.text=s[1];w.appendChild(p);w.appendChild(b);c.appendChild(w)}
@@ -375,18 +378,18 @@ document.addEventListener("click",function(e){var b=e.target.closest("[data-copy
 
 /* ---------- incremento ---------- */
 var STEPS=[
- {t:"El Director abre el incremento",r:["Director","PM"],y:"Dile al Director que abra el siguiente incremento del roadmap. Si quieres panel rápido, díselo ahora.",h:"El Director crea `result.md` y pide al PM que lo marque en curso.",o:"`result.md`; estado en `roadmap.md`"},
- {t:"Escribes la especificación con un Analista",r:["Analista"],y:"Abre un Analista con `./sdd analyst` y escribe con él qué hace el incremento y cómo se implementa.",h:"El Analista entrega los dos documentos al Director.",o:"`increment.md` y `design.md`"},
- {t:"PM y Arquitecto revisan",r:["Director","PM","Arquitecto"],y:"Nada, salvo que propongan cambios o rechacen: entonces te preguntan.",h:"El PM revisa `increment.md`; el Arquitecto, `design.md`, y actualiza la arquitectura. La petición les llega por teléfono a sus sesiones.",o:"`architecture.md` al día"},
- {t:"El QA escribe cómo se valida",r:["QA","PM"],y:"Nada.",h:"El QA escribe `validate.md` antes de que exista código. Lo revisa el PM.",o:"`validate.md`"},
+ {t:"El Director abre el incremento",r:["Director","Analista"],y:"Dile al Director que abra el siguiente incremento del roadmap. Si quieres panel rápido, díselo ahora.",h:"El Director crea `result.md`, pide la rama del incremento y te da dos líneas para el Analista: `/clear` y el incremento que le toca.",o:"`result.md`; la rama `inc-NN`"},
+ {t:"Escribes la especificación con un Analista",r:["Analista"],y:"En la sesión del Analista, escribe `/clear` y la línea que te ha dado el Director. Después escribe con él qué hace el incremento y cómo se implementa. Es siempre la misma sesión; si no la tienes abierta, `./sdd analyst`.",h:"El Analista entrega los dos documentos al Director.",o:"`increment.md` y `design.md`"},
+ {t:"PM y Arquitecto revisan",r:["Director","PM","Arquitecto"],y:"Nada, salvo que propongan cambios o rechacen: entonces te preguntan.",h:"El PM revisa `increment.md` y marca el incremento en curso; el Arquitecto revisa `design.md` y actualiza la arquitectura. La petición les llega por teléfono a sus sesiones.",o:"`architecture.md` al día"},
+ {t:"El QA escribe cómo se valida",r:["QA","PM"],y:"Depende de `validate_humano` en `sdd.yml`: `nunca`, nada; `si_hay_cambios`, solo si el PM propone cambios; `siempre`, das tu ok explícito.",h:"El QA escribe `validate.md` antes de que exista código. Lo revisa el PM.",o:"`validate.md`"},
  {t:"Commit de las specs",r:["Release manager"],y:"Nada: recibes un aviso breve.",h:"Primer commit del incremento, antes de implementar. El Director elige los roles del panel.",o:"Commit en git"},
  {t:"El Implementador implementa",r:["Implementador","Director"],y:"Solo si hay una desviación que cambia el alcance o la arquitectura: la apruebas.",h:"Implementa y pasa la comprobación automática de calidad. Si se aparta del plan, avisa al Director, que lo lleva al PM o al Arquitecto.",o:"Código en `dev/`"},
  {t:"El QA prueba",r:["QA"],y:"Nada.",h:"Revisa lo construido, implementa las pruebas y las ejecuta. Las relanza tras cada corrección.",o:"Pruebas y su resultado en `result.md`"},
  {t:"El panel revisa",r:["Revisor de spec","Revisor de código","Revisor de bugs","Revisor de rendimiento","Revisor de seguridad","Implementador"],y:"Si hacen falta más pasadas de las previstas, ves lo encontrado y autorizas cada una. Puedes autorizar por adelantado que se repita hasta subsanar todo.",h:"Uno detrás de otro: spec, código, bugs, rendimiento y seguridad. Solo lo grave bloquea: lo corrige el Implementador y se revisa otra vez.",o:"Hallazgos en `result.md`"},
  {t:"Confirmación antes de cerrar",r:["Director","PM","Arquitecto","Analista"],y:"Verás entrar una llamada del Director en tus sesiones: leen su correo y le confirman que están ok.",h:"El Director llama a las sesiones abiertas que han participado. El PM marca el incremento como cerrado.",o:"Estado en `roadmap.md`"},
- {t:"Documentación",r:["Documentador"],y:"Nada.",h:"Actualiza el resumen visual de la arquitectura y la guía de usuario.",o:"`architecture_summary.html` y `user_guide.md`"},
- {t:"Commit de la implementación",r:["Release manager","Director"],y:"Nada: recibes un aviso breve.",h:"Segundo commit y push. El Director copia los hallazgos medios a la deuda.",o:"Commit en git; `debt.md`"},
- {t:"Despliegue",r:["Release manager"],y:"Apruebas el despliegue. Siempre, sin excepción.",h:"El Release manager te lo propone. Con tu ok, lleva la versión a `production/` y la etiqueta en git.",o:"Una versión nueva en producción"}
+ {t:"Merge",r:["Release manager","QA"],y:"Nada, salvo que el merge choque con otro incremento en la arquitectura: lo resuelve el Arquitecto contigo.",h:"Commit de la implementación en la rama y merge con la principal. Si la principal había cambiado, el QA vuelve a pasar las pruebas sobre lo mezclado.",o:"El incremento en la rama principal"},
+ {t:"Documentación y commit de cierre",r:["Documentador","Release manager","Director"],y:"Nada: recibes un aviso breve.",h:"El Documentador actualiza el resumen de la arquitectura y la guía de usuario. Commit de cierre y push. El Director copia los hallazgos medios a la deuda.",o:"`architecture_summary.html`, `user_guide.md` y `debt.md`"},
+ {t:"Despliegue",r:["Release manager"],y:"Apruebas el despliegue de cada componente. Siempre, sin excepción.",h:"El Release manager te propone desplegar cada componente que el incremento toca. Con tu ok, lleva la versión a `production/<componente>/` y la etiqueta en git. Desplegar no es estar productivo: eso lo dices tú.",o:"Una versión nueva desplegada"}
 ];
 var st=store.get("step",0);if(st<0||st>=STEPS.length)st=0;
 var stBtns=STEPS.map(function(s,i){var b=el("button");b.title=(i+1)+". "+s.t;b.setAttribute("aria-label","Paso "+(i+1)+": "+s.t);
@@ -395,7 +398,7 @@ function drawStep(){
   var s=STEPS[st];store.set("step",st);
   stBtns.forEach(function(b,i){b.className=i<st?"past":i===st?"now":""});
   var rr=$("stepRoles");rr.textContent="";
-  ROLES.forEach(function(r){if(r.n==="Investigador"||r.n==="Operador"||r.n==="Soporte"||r.n==="Revisor de investigación")return;
+  ROLES.forEach(function(r){if(r.n==="Investigador"||r.n==="Operador"||r.n==="Soporte"||r.n==="Revisor de investigación"||r.n==="Tablero")return;
     rr.appendChild(el("span","chip"+(s.r.indexOf(r.n)>=0?" lit":""),r.n))});
   var c=$("stepCard");c.textContent="";
   c.appendChild(el("div","n","Paso "+(st+1)+" de "+STEPS.length));c.appendChild(el("h3",null,s.t)).style.marginTop=".2rem";
@@ -410,13 +413,17 @@ drawStep();
 
 /* ---------- situaciones ---------- */
 var FAQ=[
- ["Un incremento en marcha ya no tiene sentido","Pídele al Director que lo aborte. Antes de hacer nada te confirma qué se pierde: se descartan el código y las specs del incremento, y el PM lo marca como abortado. Se conserva su `result.md`. Un incremento cerrado o desplegado no se aborta.","abortar cancelar parar descartar"],
- ["Una sesión lleva mucho abierta y rinde peor","Escribe `/rotate` en esa sesión. Cierra lo que tenga a medias y deja notas para la siguiente. Después abre una nueva con `./sdd <rol>`: lee las notas sola. Mejor hacerlo justo después de un incremento.","rotar lenta contexto reiniciar olvida"],
+ ["Quiero saber qué me espera y cómo va todo","Abre `specs/board.html` en el navegador. Tiene una pestaña por componente: lo que te espera, el incremento en marcha y el plan. Se regenera solo.","tablero board estado espera pendiente"],
+ ["Llega algo urgente y hay un incremento en marcha","Pídele al Director que abra otro incremento. Cada uno va en su rama, así que no hay que parar el que está en marcha. Al terminar, cada uno se mezcla con la principal.","urgente rama paralelo a la vez otro incremento"],
+ ["Mi proyecto tiene partes que se despliegan por separado","Cada parte es un componente, y lo que comparten es un componente más. Los declaras con el PM y el Arquitecto. Cada uno tiene su fase, su carpeta en `production/` y su Operador.","componente partes separado banco bot común"],
+ ["Un componente ya está en uso real","Díselo al PM: lo marca como productivo. Desde entonces sus fallos son bugs de producción. Antes, aunque esté desplegado, un fallo vuelve al flujo normal.","productivo producción real desplegado"],
+ ["Un incremento en marcha ya no tiene sentido","Pídele al Director que lo aborte. Antes de hacer nada te confirma qué se pierde: se borra su rama, con el código y las specs del incremento, y el PM lo marca como abortado. Se conserva su `result.md`. Un incremento cerrado o desplegado no se aborta.","abortar cancelar parar descartar"],
+ ["Una sesión lleva mucho abierta y rinde peor","Escribe `/rotate` en esa sesión. Cierra lo que tenga a medias, deja sus notas y te recuerda los pasos siguientes. Escribes tú `/clear`, que la limpia entera, o `/compact`, que conserva un resumen; y después la línea que te da para que lea sus notas y siga. No cierras ni abres nada. Mejor hacerlo justo después de un incremento.","rotar lenta contexto reiniciar olvida"],
  ["Hay una versión nueva del kit","En la terminal, las tres líneas del capítulo Instalar (`./sdd upgrade`). Después, `/update` en el Director y vuelve a abrir las sesiones que te diga. No descomprimas el zip encima del proyecto.","actualizar upgrade update versión"],
- ["Me interrumpen demasiado las sesiones","Dile al Director qué quieres que vaya por correo, por ejemplo «las desviaciones, por correo». Lo guarda en `sdd.yml`. Cada 4 incrementos te da un recuento de llamadas y correos para decidir con datos.","teléfono correo canal interrumpir channels"],
+ ["Me interrumpen demasiado las sesiones","Dile al Director qué quieres que vaya por correo, por ejemplo «las desviaciones, por correo». También puedes decírselo a la propia sesión, que se lo pasa al Director. Lo guarda en `sdd.yml`. Cada 4 incrementos te da un recuento de llamadas y correos para decidir con datos.","teléfono correo canal interrumpir channels"],
  ["Una sesión tiene correo pendiente","Cuando termines lo que estés hablando con ella, escribe `/mail`. Te dice qué le piden, lo atiende, contesta al Director y borra la entrada.","mail correo inbox pendiente"],
  ["Quiero que un incremento pequeño vaya más rápido","Pide panel rápido: solo QA, Revisor de código y Revisor de bugs, con una pasada cada uno. Díselo al Director al abrir el incremento, o anótalo con el PM en el roadmap como `panel: rapido`. Para todo el proyecto, cambia `panel` en `sdd.yml`.","rápido panel pasadas lento"],
- ["Hay un fallo en producción","Abre el Operador con `./sdd operator`. Resuelve lo que no requiere cambiar código. Lo que sí lo requiere pasa al Director y entra como un incremento normal: no hay vía rápida.","bug producción error caída operador soporte"],
+ ["Hay un fallo en producción","Abre el Operador de ese componente con `./sdd operator <componente>`. Resuelve lo que no requiere cambiar código. Lo que sí lo requiere pasa al Director y entra como un incremento normal: no hay vía rápida.","bug producción error caída operador soporte"],
  ["Un despliegue ha salido mal","Pide revertir. Lo hace el Release manager, a través del Director, y siempre con tu aprobación: vuelve a la versión etiquetada anterior.","revertir rollback despliegue"],
  ["Tengo una idea de mejora","Cuéntasela al PM. Es la única puerta de entrada al roadmap: decide contigo si entra y la añade como incremento nuevo.","mejora feature idea roadmap"],
  ["No sé si algo es viable y quiero probarlo antes","Abre un Investigador con `./sdd researcher`. Escribe sus hallazgos, un revisor da su veredicto y decides tú.","investigar investigación probar viable backtest"],
@@ -435,11 +442,11 @@ $("faqSearch").addEventListener("input",function(){
 
 /* ---------- chuleta ---------- */
 function cmdCell(t){var td=el("td"),c=el("code",null,t);td.appendChild(c);return td}
-[["./sdd pm","Abre el PM"],["./sdd architect","Abre el Arquitecto"],["./sdd director","Abre el Director"],["./sdd analyst","Abre un Analista, uno por incremento"],
- ["./sdd researcher","Abre un Investigador"],["./sdd operator","Abre el Operador"],["./sdd check","Comprueba que el kit está completo"],
+[["./sdd director","Abre el Director, el primero"],["./sdd pm","Abre el PM"],["./sdd architect","Abre el Arquitecto"],["./sdd analyst","Abre el Analista; es una sola sesión que reutilizas"],
+ ["./sdd researcher","Abre un Investigador"],["./sdd operator <componente>","Abre el Operador de un componente desplegado"],["./sdd check","Comprueba que el kit está completo"],
  ["./sdd upgrade <zip>","Actualiza el kit de un proyecto en marcha"],["./sdd","Recuerda las órdenes"]
 ].forEach(function(r){var tr=el("tr");tr.appendChild(cmdCell(r[0]));tr.appendChild(el("td",null,r[1]));$("cheatTerm").appendChild(tr)});
-[["/mail","Cualquier sesión","Que lea y atienda su correo"],["/rotate","La sesión que vas a sustituir","Que cierre lo pendiente y deje notas para la siguiente"],
+[["/mail","Cualquier sesión","Que lea y atienda su correo"],["/rotate","La sesión que rinde peor","Que cierre lo pendiente, deje sus notas y te recuerde los pasos siguientes"],["/clear o /compact","La misma sesión, después de /rotate","Limpiarla entera o compactarla; después le pides leer sus notas"],
  ["/update","Director","Rotar todas las sesiones tras actualizar el kit"]
 ].forEach(function(r){var tr=el("tr");tr.appendChild(cmdCell(r[0]));tr.appendChild(el("td",null,r[1]));tr.appendChild(el("td",null,r[2]));$("cheatSes").appendChild(tr)});
 
@@ -460,7 +467,7 @@ QUIZ.forEach(function(q,qi){
     Array.prototype.forEach.call(opts.children,function(x,xi){x.disabled=true;if(xi===q[2])x.classList.add("right")});
     if(oi!==q[2])b.classList.add("wrong");why.textContent="";rich(why,(oi===q[2]?"Correcto. ":"No. ")+q[3]);
     if(Object.keys(score).length===QUIZ.length){var n=0;for(var k in score)n+=score[k];var e=$("quizEnd");e.hidden=false;
-      e.textContent=n+" de "+QUIZ.length+". "+(n===QUIZ.length?"Ya puedes empezar: instala el kit y abre el PM.":"Repasa los capítulos de las que has fallado y empieza cuando quieras.")}
+      e.textContent=n+" de "+QUIZ.length+". "+(n===QUIZ.length?"Ya puedes empezar: instala el kit y abre el Director.":"Repasa los capítulos de las que has fallado y empieza cuando quieras.")}
   });opts.appendChild(b)});
   box.appendChild(opts);box.appendChild(why);$("quiz").appendChild(box);
 });

@@ -1,11 +1,11 @@
 ---
 name: rotate
-description: Procedimiento para rotar una sesión. El rol saliente cierra lo que tiene a medias y deja las notas y el prompt para la sesión siguiente en specs/rotation/. Úsalo cuando el Humano te diga que vas a ser rotado.
+description: Rota una sesión. El rol cierra lo que tiene a medias, deja las notas y el prompt en specs/rotation/ y recuerda al Humano los pasos siguientes: limpiar o compactar la sesión y hacerle leer el fichero.
 ---
 
 # Rotación de una sesión
 
-Rotar es cerrar tu sesión y que otra nueva, con tu mismo rol, continúe el trabajo. La sesión nueva empieza sin saber nada de lo que has hablado: solo tendrá los documentos y lo que tú le dejes escrito. Este procedimiento es el mismo para cualquier rol.
+Rotar es soltar el contexto acumulado y continuar el trabajo solo con los documentos y con lo que dejes escrito. Al terminar, el Humano limpia la sesión con `/clear` o la compacta con `/compact`, y te pide leer el fichero. En los dos casos, escribe tu `rotN.md` como si quien lo va a leer no supiera nada de lo que has hablado. Este procedimiento es el mismo para cualquier rol.
 
 ## Cuándo se rota
 
@@ -20,7 +20,25 @@ Rotar es cerrar tu sesión y que otra nueva, con tu mismo rol, continúe el trab
 2. **Averigua tu número de rotación.** Mira tu carpeta, `specs/rotation/<role>/`. N es el número siguiente al último `rotN.md` que haya; si no hay ninguno, es el 1. El nombre va sin ceros: `rot1.md`, `rot2.md`. Cada rol lleva su propia numeración.
 3. **Escribe `specs/rotation/<role>/rotN.md`** con las dos partes: las notas para el siguiente y el prompt de arranque. Usa la plantilla de más abajo.
 4. **No toques los ficheros anteriores.** Cada rotación crea un fichero nuevo; los anteriores se conservan.
-5. **Avisa al Humano** de que has terminado y de dónde está el fichero.
+5. **Recuerda al Humano los pasos siguientes** (ver "Después de escribir `rotN.md`"). Si eres un Operador, tu carpeta lleva el nombre de tu sesión: `specs/rotation/operator-<componente>/`.
+
+## Después de escribir `rotN.md`
+
+Tú no puedes limpiar ni compactar la sesión: lo hace el Humano. Así que termina **recordándole los pasos siguientes**, siempre con este texto y con tu ruta real:
+
+> He terminado de rotar. Mis notas están en `specs/rotation/<role>/rotN.md`. Ahora escribe en esta sesión una de estas dos órdenes:
+>
+> - `/clear` — limpia la sesión entera. Continúo solo con el fichero. Es lo normal.
+> - `/compact` — la compacta. Conservo además un resumen de lo hablado.
+>
+> Y después, esta línea:
+>
+> `Lee specs/rotation/<role>/rotN.md y sigue su prompt`
+>
+> Si prefieres una sesión nueva, cierra esta y abre otra con `./sdd <rol>`: lee el fichero sola.
+
+- Cuando te llegue esa línea, lee el fichero y sigue su prompt. No te fíes de lo que recuerdes de antes: manda lo que dice el fichero.
+- **Si te ha llamado el Director con `[update]`,** no vale ni limpiar ni compactar, porque la sesión seguiría con las instrucciones antiguas: dile al Humano solo la última opción, cerrar esta sesión y abrir otra con `./sdd <rol>`.
 
 ## Qué significa cerrar lo que tienes a medias
 
@@ -66,4 +84,4 @@ en qué punto retomar y cuál es el siguiente paso concreto.>
 
 ## La sesión nueva
 
-Al arrancar, la sesión nueva lee primero el `rotN.md` de número más alto de su carpeta. Esa instrucción está en el fichero de cada agente, no en este skill.
+Si se abre una sesión nueva, al arrancar lee primero el `rotN.md` de número más alto de su carpeta. Esa instrucción está en el fichero de cada agente, no en este skill.

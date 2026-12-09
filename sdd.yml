@@ -16,6 +16,13 @@ panel: completo
 # Además se hace siempre al final del desarrollo, cuando roadmap.md no tiene incrementos pendientes.
 alignment_every: 4
 
+# Cuándo interviene el Humano en la revisión de validate.md. El PM lo revisa siempre.
+#   nunca:           el PM no pregunta al Humano. Si propone cambios, van al QA por el Director.
+#   si_hay_cambios:  el PM pregunta al Humano solo si propone cambios o lo rechaza.
+#   siempre:         validate.md necesita el ok explícito del Humano antes de implementar.
+# Para un incremento concreto, díselo al Director al abrirlo; eso manda sobre este valor.
+validate_humano: si_hay_cambios
+
 # Por qué canal habla el Director con las sesiones, según el motivo.
 #   telefono: mensaje entre sesiones; interrumpe la conversación en curso.
 #   correo:   entrada en specs/inbox/<rol>.md; la sesión la lee cuando el Humano escribe /mail.
@@ -35,3 +42,12 @@ channels:
   mejora: correo                   # propuestas de mejora de Soporte para el PM
   investigacion: correo            # resultado de una investigación
   deuda: correo                    # hay deuda nueva que revisar
+
+# Sesiones con las que el Director habla siempre por el mismo canal, sea cual sea el motivo.
+# Manda sobre la lista channels. Una sesión que no esté aquí sigue la lista channels.
+# Una sesión puede llevar un solo canal para todo, o un canal por motivo:
+#   pm:
+#     revision_documento: correo
+# El Humano puede dar el cambio al Director o a la propia sesión, que se lo pasa al Director.
+session_channels:
+  researcher: telefono

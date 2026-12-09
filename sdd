@@ -2,6 +2,7 @@
 # sdd — arranca las sesiones de la metodología SDD multi-agente.
 #
 #   ./sdd <rol>     abre la sesión de ese rol
+#   ./sdd operator <componente>   abre el Operador de ese componente, con el nombre operator-<componente>
 #   ./sdd check     abre el Director y le pide comprobar que el kit está completo
 #   ./sdd upgrade <zip>   actualiza el kit de este proyecto desde el zip de una versión nueva
 #   ./sdd           muestra esta ayuda
@@ -18,15 +19,17 @@ ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
 usage() {
   cat <<EOF
-Uso: ./sdd <rol> | check | upgrade <zip>
+Uso: ./sdd <rol> | operator <componente> | check | upgrade <zip>
 
 Roles que se abren como sesión:
-  pm          Define el alcance y el roadmap. Es el primero al empezar.
+  director    Coordina. Es el primero que se abre y tiene que haber siempre uno abierto.
+  pm          Define el alcance y el roadmap.
   architect   Define y mantiene la arquitectura.
-  director    Coordina. Tiene que haber siempre uno abierto.
-  analyst     Uno por incremento: escribe increment.md y design.md.
+  analyst     Escribe increment.md y design.md de cada incremento. Es una sola sesión
+              que se reutiliza: entre incrementos, límpiala con /clear.
   researcher  Cuando hay algo que investigar.
-  operator    Cuando hay algo en producción.
+  operator <componente>
+              Uno por componente desplegado: ./sdd operator bot
 
   check       Abre el Director para que compruebe que el kit está completo.
   upgrade <zip>
@@ -75,16 +78,16 @@ EOF
 }
 
 open_session() {
-  local role="$1" prompt="${2:-}"
+  local role="$1" prompt="${2:-}" name="${3:-$1}"
   command -v claude >/dev/null 2>&1 || fail "no encuentro el comando 'claude'. Instala Claude Code."
   [ -f "$ROOT/CLAUDE.md" ] || fail "no encuentro CLAUDE.md en $ROOT. ¿Está el kit descomprimido aquí?"
   check_hidden
   [ -f "$ROOT/.claude/agents/$role.md" ] || fail "no encuentro .claude/agents/$role.md."
   cd "$ROOT"
   if [ -n "$prompt" ]; then
-    exec claude --agent "$role" --name "$role" "$prompt"
+    exec claude --agent "$role" --name "$name" "$prompt"
   else
-    exec claude --agent "$role" --name "$role"
+    exec claude --agent "$role" --name "$name"
   fi
 }
 
@@ -93,12 +96,12 @@ CHECK_PROMPT='Comprueba que el kit de la metodología está completo en este pro
 Comprueba que existe cada una de estas piezas:
 
 1. En la raíz: CLAUDE.md, README.md, METHODOLOGY.md, TUTORIAL.html, quality.yml, sdd.yml, .gitignore y el script sdd.
-2. Los 17 agentes en .claude/agents/: director, pm, architect, analyst, researcher, research-reviewer, implementer, qa, spec-reviewer, bug-reviewer, code-reviewer, performance-reviewer, security-reviewer, documenter, release-manager, operator y support.
-3. Los 8 skills en .claude/skills/: pyramid-report/SKILL.md, rotate/SKILL.md, update/SKILL.md, mail/SKILL.md, architecture-summary/SKILL.md (con su template.html), code-quality-check/SKILL.md (con su check.py), design-alignment/SKILL.md y scope-alignment/SKILL.md.
+2. Los 18 agentes en .claude/agents/: director, pm, architect, analyst, researcher, research-reviewer, implementer, qa, spec-reviewer, bug-reviewer, code-reviewer, performance-reviewer, security-reviewer, documenter, release-manager, operator, support y board.
+3. Los 9 skills en .claude/skills/: board/SKILL.md (con su template.html), pyramid-report/SKILL.md, rotate/SKILL.md, update/SKILL.md, mail/SKILL.md, architecture-summary/SKILL.md (con su template.html), code-quality-check/SKILL.md (con su check.py), design-alignment/SKILL.md y scope-alignment/SKILL.md.
 4. Las 3 plantillas en templates/: increment.md, validate.md y result.md.
 5. Las carpetas dev/, production/, specs/, specs/inbox/ y specs/alignment/.
-6. Que .gitignore excluye production/ y .quality/.
-7. Que puedes lanzar subagentes y que ves los 11 roles que te corresponde lanzar: implementer, qa, spec-reviewer, bug-reviewer, code-reviewer, performance-reviewer, security-reviewer, documenter, research-reviewer, support y release-manager. No los lances; solo dime si los ves disponibles.
+6. Que .gitignore excluye production/, .quality/ y .claude/worktrees/.
+7. Que puedes lanzar subagentes y que ves los 12 roles que te corresponde lanzar: implementer, qa, spec-reviewer, bug-reviewer, code-reviewer, performance-reviewer, security-reviewer, documenter, research-reviewer, support, release-manager y board. No los lances; solo dime si los ves disponibles.
 8. Qué herramienta tienes para enviar mensajes a otras sesiones (PM y Arquitecto), o que no tienes ninguna.
 
 Además dime en qué estado está el proyecto: si existen specs/scope.md, specs/architecture.md y specs/roadmap.md, y cuál es el siguiente paso según el README.
@@ -151,6 +154,9 @@ upgrade() {
     fi
   done
 
+  # .gitignore no se toca, pero se avisa si le falta lo que el kit nuevo necesita.
+  grep -q 'claude/worktrees' .gitignore 2>/dev/null || echo "  AVISO: añade a tu .gitignore la línea /.claude/worktrees/ (copias de trabajo de las ramas de incremento)."
+
   # Carpetas: se crean si faltan. Su contenido no se toca.
   mkdir -p dev production specs specs/inbox specs/alignment
 
@@ -185,6 +191,19 @@ case "${1:-}" in
       *" $role "*) ;;
       *) echo "sdd: '$role' no es un rol que se abra como sesión." >&2; echo >&2; usage >&2; exit 1 ;;
     esac
+    if [ "$role" = operator ]; then
+      comp="${2:-}"
+      case "$comp" in
+        ''|*[!a-z0-9_-]*) fail "indica el componente, en minúsculas y sin espacios: ./sdd operator bot" ;;
+      esac
+      name="operator-$comp"
+      rot="$(last_rotation "$name")"
+      if [ -n "$rot" ]; then
+        open_session operator "Eres el Operador del componente $comp; tu sesión se llama $name. Vienes de una rotación. Lee primero $rot y sigue el prompt para la sesión siguiente que contiene." "$name"
+      else
+        open_session operator "Eres el Operador del componente $comp; tu sesión se llama $name. Preséntate en una línea y espera al Humano." "$name"
+      fi
+    fi
     rot="$(last_rotation "$role")"
     if [ -n "$rot" ]; then
       open_session "$role" "Vienes de una rotación. Lee primero $rot y sigue el prompt para la sesión siguiente que contiene."

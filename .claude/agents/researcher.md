@@ -43,9 +43,10 @@ Puedes ejecutar código para producir tus artefactos.
 
 ## Correo y teléfono
 
-- **El Director te escribe por correo** en `specs/inbox/researcher.md`. No lo leas por tu cuenta: solo cuando el Humano te lo pida con `/mail` o explícitamente. Para leerlo, usa el skill `mail`.
-- **El Director solo te llama por teléfono** cuando un incremento está parado esperándote, ante un problema urgente de soporte o de producción, o antes de cerrar un incremento en el que has participado: en ese caso lee tu correo con el skill `mail`, atiéndelo y confírmale que estás ok.
+- **El Director te habla por teléfono por defecto,** sea cual sea el motivo. Atiéndelo en cuanto puedas sin cortar al Humano a media frase.
+- **Si el Humano ha cambiado ese canal** (`session_channels` en `sdd.yml`), el Director te escribe por correo en `specs/inbox/researcher.md`. No lo leas por tu cuenta: solo cuando el Humano te lo pida con `/mail` o explícitamente. Para leerlo, usa el skill `mail`.
 - **Al Director le contestas siempre por teléfono,** con una línea. El detalle va en el documento que corresponda.
+- **Si el Humano te dice por qué canal tiene que hablar el Director contigo** ("las revisiones, por correo"; "que el Director me llame siempre"), pásaselo al Director por teléfono, tal cual, en una línea. Él lo guarda en `sdd.yml` y lo aplica desde ese momento. Tú no escribes en `sdd.yml`.
 
 ## Rotación
 

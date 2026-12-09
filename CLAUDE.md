@@ -28,13 +28,14 @@ proyecto/
 ├── sdd                  script que abre las sesiones: ./sdd <rol>
 ├── quality.yml          umbrales de calidad del código y linter del proyecto
 ├── sdd.yml              tamaño del panel por defecto y cada cuántos incrementos hay revisión de alineamiento
-├── .gitignore           excluye production/ del repositorio
+├── .gitignore           excluye production/ y las copias de trabajo de las ramas
 ├── .claude/
 │   ├── agents/          instrucciones de cada rol
-│   └── skills/          reporte en pirámide, rotación, actualización, correo, resumen visual, comprobación de calidad y alineamiento
+│   ├── skills/          reporte en pirámide, rotación, actualización, correo, resumen visual, comprobación de calidad, alineamiento y tablero
+│   └── worktrees/       copias de trabajo de las ramas de incremento (inc-NN); fuera del repositorio
 ├── templates/           plantillas de increment.md, validate.md y result.md
 ├── dev/                 aquí se escribe el desarrollo
-├── production/          aquí se despliega; fuera del repositorio git
+├── production/          aquí se despliega, una carpeta por componente; fuera del repositorio git
 └── specs/               las specs, únicas
     ├── scope.md
     ├── architecture.md
@@ -43,6 +44,9 @@ proyecto/
     ├── roadmap.md
     ├── decisions.md
     ├── debt.md
+    ├── waiting.md       lo que espera al Humano
+    ├── deployments.md   registro de despliegues por componente
+    ├── board.html       el tablero del proyecto
     ├── increments/
     │   └── 01-nombre/
     │       ├── increment.md
@@ -56,9 +60,10 @@ proyecto/
     │       ├── review.md
     │       └── (artefactos)
     ├── operation/
-    │   ├── backlog.md
     │   ├── bugs.md
-    │   └── 007-nombre/  (adjuntos de una entrada del backlog)
+    │   └── <componente>/
+    │       ├── backlog.md
+    │       └── 007-nombre/  (adjuntos de una entrada del backlog)
     ├── alignment/
     │   ├── NN-architect.md  revisión de alineamiento técnico tras el incremento NN
     │   └── NN-pm.md         revisión de alineamiento funcional tras el incremento NN
@@ -88,7 +93,10 @@ Las versiones no tienen fichero: son etiquetas en git.
 | `result.md` | Qué pasó de verdad en el incremento | Cada rol, su parte |
 | `specs/research/findings.md` | Índice de investigaciones | Director |
 | `research.md`, `review.md` | Hallazgos de una investigación y veredicto de su revisión | Investigador y Revisor de investigación |
-| `specs/operation/backlog.md` | Acciones del Operador en producción, hechas y pendientes | Operador |
+| `specs/operation/<componente>/backlog.md` | Acciones del Operador de ese componente en producción, hechas y pendientes | El Operador de ese componente |
+| `specs/waiting.md` | Lo que espera al Humano. Solo lo pendiente | Director |
+| `specs/deployments.md` | Registro de despliegues: fecha, componente, versión e incremento | Director |
+| `specs/board.html` | El tablero: qué espera al Humano, dónde está el trabajo y el plan, con una pestaña por componente | Tablero (`board`) |
 | `specs/operation/bugs.md` | Bugs de producción de nivel 2 y 3 | Soporte |
 | `specs/alignment/NN-architect.md` | Revisión de alineamiento técnico: el código frente a `architecture.md` | Arquitecto |
 | `specs/alignment/NN-pm.md` | Revisión de alineamiento funcional: lo construido frente a lo pedido | PM |
@@ -110,6 +118,7 @@ Las versiones no tienen fichero: son etiquetas en git.
    | Commit, push y etiquetas en git | Release manager |
    | Desplegar y revertir | Release manager, con aprobación del Humano |
    | Observar, diagnosticar y cambiar configuración en producción | Operador |
+   | Crear, mezclar y borrar ramas | Release manager |
    | Lanzar subagentes | Director |
 
 4. **Desplegar y revertir requieren siempre la aprobación del Humano.** Sin excepción.
@@ -117,6 +126,10 @@ Las versiones no tienen fichero: son etiquetas en git.
 5. **Si encuentras una contradicción, detente y escala.** Cuando tu tarea no encaja con lo que ves, no fuerces el encaje: para y avisa.
 
 6. **Tres carpetas.** El desarrollo se escribe en `dev/`, se despliega en `production/` y las specs están en `specs/`, que son únicas. Trabaja solo en la que corresponde a tu rol. `production/` queda fuera del repositorio git.
+
+   **Cada incremento va en su rama,** `inc-NN`, con su copia de trabajo en `.claude/worktrees/inc-NN/`. Si trabajas en un incremento, el código, las pruebas, `increment.md`, `design.md`, `validate.md` y los cambios de `architecture.md` de ese incremento se leen y se escriben en esa copia de trabajo, nunca en la carpeta principal. El Director te dice la ruta. Todo lo demás de `specs/`, incluido `result.md`, vive solo en la carpeta principal. Puede haber más de un incremento en marcha.
+
+   **Componentes.** Un proyecto puede tener varias partes que se despliegan por separado; cada una es un componente, y una parte compartida es un componente más. Están en la tabla del principio de `specs/roadmap.md`, con su fase: definición, desarrollo o productivo. Cada uno se despliega en `production/<componente>/`. Desplegar no es estar productivo: que un componente es productivo lo dice el Humano.
 
 7. **En `result.md`, escribe solo en tu apartado.** Añade; no reescribas ni toques lo de otros. El detalle va en el fichero, y al Director le devuelves una sola línea.
 
@@ -128,6 +141,8 @@ Las versiones no tienen fichero: son etiquetas en git.
 
 11. **Rotación.** Si vas a ser rotado, usa el skill de rotación: cierra lo que tengas a medias y deja en tu carpeta de `specs/rotation/` las notas y el prompt para la sesión siguiente.
 
-12. **Teléfono y correo.** El Director se comunica con las sesiones por teléfono (mensaje entre sesiones, que interrumpe) solo cuando un incremento está parado, ante un problema urgente de soporte o de producción, o antes de cerrar un incremento, para que las sesiones involucradas lean su correo y le confirmen que están ok. Todo lo demás va por correo, en `specs/inbox/<role>.md`, que la sesión solo lee cuando el Humano se lo pide con `/mail`. Esa es la regla de partida: qué va por cada canal está en la lista `channels` de `sdd.yml`, que el Director cambia cuando el Humano se lo dice. Las sesiones contestan al Director siempre por teléfono. Con los subagentes, siempre teléfono. Para que las sesiones hablen entre ellas hace falta el control remoto (Remote Control) de Claude Code activo.
+12. **Teléfono y correo.** El Director se comunica con las sesiones por teléfono (mensaje entre sesiones, que interrumpe) solo cuando un incremento está parado, ante un problema urgente de soporte o de producción, o antes de cerrar un incremento, para que las sesiones involucradas lean su correo y le confirmen que están ok. Todo lo demás va por correo, en `specs/inbox/<role>.md`, que la sesión solo lee cuando el Humano se lo pide con `/mail`. Esa es la regla de partida: qué va por cada canal está en la lista `channels` de `sdd.yml`, que el Director cambia cuando el Humano se lo dice. El Humano puede decírselo al Director o a cualquier sesión; la sesión se lo pasa al Director, que lo guarda y lo aplica. Las sesiones contestan al Director siempre por teléfono. Con los subagentes, siempre teléfono. Para que las sesiones hablen entre ellas hace falta el control remoto (Remote Control) de Claude Code activo.
 
-13. **Abortar un incremento.** Solo se aborta un incremento en vuelo, y solo cuando el Humano se lo pide al Director. No es un rollback: se descartan el código y las specs del incremento, y se conserva su `result.md`. Lo coordina el Director.
+13. **Abortar un incremento.** Solo se aborta un incremento en vuelo, y solo cuando el Humano se lo pide al Director. Es borrar su rama: desaparecen el código y las specs del incremento, y se conserva su `result.md`. Lo coordina el Director.
+
+14. **Lo que espera al Humano.** Si dejas algo pendiente del Humano en tu sesión y no pasa por el Director, avísale por correo para que lo anote en `specs/waiting.md`: de ahí sale el tablero.

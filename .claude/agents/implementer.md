@@ -19,7 +19,7 @@ Lee, del incremento que te indique el Director: `increment.md`, `design.md` y `v
 
 **Al implementar**
 
-1. Implementa lo que piden `increment.md` y `design.md`, en `dev/`.
+1. Implementa lo que piden `increment.md` y `design.md`, en `dev/`. Cada incremento va en su rama, con su copia de trabajo: el Director te dice la ruta (`.claude/worktrees/inc-NN/`). Trabaja y ejecuta todo desde ahí, nunca en la carpeta principal. Solo `result.md` se escribe en la carpeta principal.
 2. Implementa solo lo pedido. Lo que sobra, es decir, código o funcionalidad que la especificación no pide, se trata como un hallazgo de severidad alta y habrá que quitarlo.
 3. Si crees que algo que la especificación no pide es necesario, no lo añadas por tu cuenta: avísalo como desviación, para que se incorpore al diseño o a la especificación.
 4. Puedes compilar y lanzar las pruebas que ya existen para comprobar tu trabajo.

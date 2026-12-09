@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tablero · NOMBRE DEL PROYECTO</title>
+<!--
+  Plantilla del tablero. El rol board conserva <style> y <script> tal cual y sustituye
+  el contenido de ejemplo por el real, con las mismas clases.
+  - Una <a class="tab"> y un <div class="panel"> por componente, con el mismo data-c.
+  - La primera pestaña lleva aria-selected="true" y su panel no lleva hidden.
+  - Dentro de cada panel, las secciones que tocan a la fase del componente (ver SKILL.md).
+-->
+<style>
+:root{--bg:#F3F4F6;--card:#FFFFFF;--ink:#16181D;--soft:#4A5260;--line:#DCE0E6;--accent:#1F4FD8;
+  --ok:#1B5E33;--ok-bg:#E1F1E6;--warn:#7A4100;--warn-bg:#FFF4DE;--warn-tag:#FFD98F;--mute-bg:#F6F7F9;--mute-tag:#E3E6EB;--pend-bg:#EEF0F3}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif}
+.wrap{max-width:1360px;margin:0 auto;padding:28px 24px 40px;display:flex;flex-direction:column;gap:20px}
+header{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:baseline}
+h1{margin:0;font-size:26px}
+.stamp,.sub,.small{font-size:13px;color:var(--soft)}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;border-bottom:1px solid var(--line)}
+.tab{flex:0 1 260px;min-width:0;min-height:44px;text-align:left;cursor:pointer;font:inherit;border-radius:10px 10px 0 0;padding:10px 16px;
+  background:#E9EBEF;border:1px solid #E9EBEF;border-bottom:3px solid #E9EBEF;color:var(--soft)}
+.tab[aria-selected="true"]{background:var(--card);border-color:var(--line);border-bottom-color:var(--accent);color:var(--ink)}
+.tab b{display:block;font-size:15px}.tab span{font-size:12px}
+.panel{display:flex;flex-direction:column;gap:20px}.panel[hidden]{display:none}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:24px;display:flex;flex-direction:column;gap:14px}
+.head{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.head .n{background:var(--ink);color:#fff;border-radius:99px;width:26px;height:26px;display:inline-flex;align-items:center;justify-content:center;font-weight:700;font-size:13px}
+.head h2{margin:0;font-size:20px}.head .sub{margin-left:auto}
+.pill{font-size:13px;font-weight:600;color:var(--warn);background:#FFEFD2;border-radius:99px;padding:3px 10px}
+ul{list-style:none;margin:0;padding:0}
+.waits{display:flex;flex-direction:column;gap:8px}
+.wait{display:flex;flex-wrap:wrap;gap:12px;align-items:center;background:var(--mute-bg);border-radius:10px;padding:14px 16px}
+.wait .tag{flex:none;width:84px;text-align:center;font-size:12px;font-weight:600;color:var(--soft);background:var(--mute-tag);border-radius:6px;padding:4px 8px}
+.wait.block{background:var(--warn-bg)}.wait.block .tag{color:var(--warn);background:var(--warn-tag)}
+.wait .what{flex:1 1 320px;min-width:0}.wait .what b{display:block;font-size:16px}
+.wait .where{font-size:13px;font-weight:600;color:#1F3FA8}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+.seg{flex:1 1 96px;min-width:0;background:var(--pend-bg);color:var(--soft);border-radius:8px;padding:10px 12px;font-size:12px}
+.seg b{display:block;font-size:14px}
+.seg.done{background:var(--ok-bg);color:var(--ok)}.seg.now{background:var(--accent);color:#fff}
+.rev{flex:1 1 120px;min-width:0;border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:12px;color:var(--soft)}
+.rev b{display:block;font-size:13px;color:var(--ink)}.rev.now{border-color:var(--accent)}
+.stat{flex:1 1 160px;min-width:0;background:var(--mute-bg);border-radius:10px;padding:16px;font-size:12px;color:var(--soft)}
+.stat.big{flex:2 1 320px}.stat .v{font-weight:700;font-size:26px;color:var(--ink)}.stat.big .v{font-size:34px}
+.stat b{display:block;font-size:13px;color:var(--ink)}
+h3{margin:6px 0 0;font-size:13px;font-weight:600;color:var(--soft);text-transform:uppercase;letter-spacing:.04em}
+.lines li{display:flex;flex-wrap:wrap;gap:10px;align-items:baseline;padding:10px 0;border-top:1px solid #E6E9EE;font-size:14px}
+.lines .id{flex:none;width:56px;font-weight:700;font-size:13px;color:var(--accent)}.lines .t{flex:1 1 280px;min-width:0}
+.lines .st{font-size:12px;font-weight:600;color:var(--soft);background:var(--pend-bg);border-radius:6px;padding:3px 8px}
+.lines .st.warn{color:var(--warn);background:#FFEFD2}
+.plan{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start}
+.col{flex:1 1 220px;min-width:0;display:flex;flex-direction:column;gap:8px}
+.col .ch{display:flex;justify-content:space-between;align-items:baseline}
+.inc{border:1px solid var(--line);border-radius:8px;padding:10px 12px;font-size:12px;color:var(--soft)}
+.inc.now{border-color:var(--accent)}.inc b{font-size:14px;color:var(--ink)}.inc .id{font-weight:700;color:var(--accent);margin-right:6px}
+.empty{border:1px dashed #C9CFD8;border-radius:10px;padding:16px;font-size:14px;color:var(--soft)}
+@media (prefers-color-scheme:dark){:root{--bg:#14171D;--card:#1C2028;--ink:#E9E6DF;--soft:#A2A9B8;--line:#333A47;--accent:#7FA2FF;
+  --ok:#7FCF95;--ok-bg:#1B3323;--warn:#FFC46B;--warn-bg:#3A2A12;--warn-tag:#5A3F14;--mute-bg:#232832;--mute-tag:#333A47;--pend-bg:#262B36}
+  .tab{background:#232832;border-color:#232832}.pill,.lines .st.warn{background:#3A2A12}.wait .where{color:#9DB7FF}.seg.now{color:#0E1220}.head .n{background:#E9E6DF;color:#14171D}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <h1>Tablero · NOMBRE DEL PROYECTO</h1>
+  <div class="stamp">specs/board.html · actualizado el AAAA-MM-DD HH:MM</div>
+</header>
+
+<div class="tabs" role="tablist" aria-label="Componentes">
+  <button class="tab" role="tab" data-c="c1" aria-selected="true"><b>Componente uno</b><span>Productivo</span></button>
+  <button class="tab" role="tab" data-c="c2" aria-selected="false"><b>Componente dos</b><span>En desarrollo</span></button>
+  <button class="tab" role="tab" data-c="c3" aria-selected="false"><b>Componente tres</b><span>En definición</span></button>
+</div>
+
+<!-- ===== Componente productivo: cuatro secciones ===== -->
+<div class="panel" role="tabpanel" data-c="c1">
+  <section class="card">
+    <div class="head"><span class="n">1</span><h2>Lo que te espera</h2><span class="pill">2 cosas</span><span class="sub">Lo que bloquea, primero</span></div>
+    <ul class="waits">
+      <li class="wait block"><span class="tag">Bloquea</span><div class="what"><b>Qué tienes que hacer</b><span class="small">Detalle, con su incremento</span></div><span class="where">Sesión en la que actúas</span></li>
+      <li class="wait"><span class="tag">No bloquea</span><div class="what"><b>Qué tienes que hacer</b><span class="small">Detalle</span></div><span class="where">Sesión en la que actúas</span></li>
+    </ul>
+  </section>
+  <section class="card">
+    <div class="head"><span class="n">2</span><h2>Producción</h2><span class="sub">Qué hay desplegado y qué problemas tiene</span></div>
+    <div class="row">
+      <div class="stat big"><b>Versión en producción</b><span class="v">v0.0</span> Desplegada el AAAA-MM-DD · incremento NN<br>Versión anterior, para revertir: v0.0</div>
+      <div class="stat"><span class="v">0</span><b>Bugs abiertos</b>0 de nivel 3 · 0 de nivel 2</div>
+      <div class="stat"><span class="v">0</span><b>Acciones del Operador</b>Pendientes en su backlog</div>
+    </div>
+    <h3>Bugs abiertos</h3>
+    <ul class="lines"><li><span class="id">B-000</span><span class="t">Descripción del bug</span><span class="st warn">Nivel 3 · incremento NN</span></li></ul>
+    <h3>Acciones pendientes del Operador</h3>
+    <ul class="lines"><li><span class="id">000</span><span class="t">Descripción de la acción</span><span class="st">Pendiente</span></li></ul>
+  </section>
+  <section class="card">
+    <div class="head"><span class="n">3</span><h2>Incremento actual: ninguno en este componente</h2><span class="sub">En curso en otros: NN de Componente dos</span></div>
+    <div class="empty">Texto de la situación, copiado de roadmap.md.</div>
+  </section>
+  <section class="card">
+    <div class="head"><span class="n">4</span><h2>El plan</h2><span class="sub">0 de 0 incrementos cerrados</span></div>
+    <div class="plan">
+      <div class="col"><div class="ch"><h3>Pendiente</h3><span class="small">1</span></div><div class="inc"><span class="id">NN</span><b>Nombre</b><br>Detalle</div></div>
+      <div class="col"><div class="ch"><h3>En curso</h3><span class="small">0</span></div></div>
+      <div class="col"><div class="ch"><h3>Cerrado</h3><span class="small">1</span></div><div class="inc"><span class="id">NN</span><b>Nombre</b><br>v0.0 · fecha</div></div>
+      <div class="col"><div class="ch"><h3>Abortado</h3><span class="small">0</span></div></div>
+    </div>
+  </section>
+</div>
+
+<!-- ===== Componente en desarrollo: tres secciones ===== -->
+<div class="panel" role="tabpanel" data-c="c2" hidden>
+  <section class="card">
+    <div class="head"><span class="n">1</span><h2>Lo que te espera</h2><span class="sub">Lo que bloquea, primero</span></div>
+    <div class="empty">Nada te espera.</div>
+  </section>
+  <section class="card">
+    <div class="head"><span class="n">2</span><h2>Incremento actual: NN · Nombre</h2><span class="sub">Abierto el AAAA-MM-DD · panel completo · desplegado: v0.0, no productivo</span></div>
+    <div class="row">
+      <div class="seg done"><b>Especificación</b>Hecho</div><div class="seg done"><b>Commit specs</b>Hecho</div>
+      <div class="seg done"><b>Implementación</b>Hecho</div><div class="seg done"><b>Pruebas</b>Hecho</div>
+      <div class="seg now"><b>Panel</b>Ahora</div><div class="seg"><b>Cierre</b>Pendiente</div><div class="seg"><b>Despliegue</b>Pendiente</div>
+    </div>
+    <b class="small" style="color:var(--ink)">Dentro del panel</b>
+    <div class="row">
+      <div class="rev"><b>Spec</b>1 de 1</div><div class="rev"><b>Código</b>1 de 1</div><div class="rev now"><b>Bugs</b>2 de 3</div>
+      <div class="rev"><b>Rendimiento</b>No interviene</div><div class="rev"><b>Seguridad</b>0 de 1</div>
+    </div>
+    <div class="small">Último paso, copiado de result.md.</div>
+  </section>
+  <section class="card">
+    <div class="head"><span class="n">3</span><h2>El plan</h2><span class="sub">0 de 0 incrementos cerrados</span></div>
+    <div class="plan">
+      <div class="col"><div class="ch"><h3>Pendiente</h3><span class="small">1</span></div><div class="inc"><span class="id">NN</span><b>Nombre</b><br>Detalle</div></div>
+      <div class="col"><div class="ch"><h3>En curso</h3><span class="small">1</span></div><div class="inc now"><span class="id">NN</span><b>Nombre</b><br>Fase y paso</div></div>
+      <div class="col"><div class="ch"><h3>Cerrado</h3><span class="small">0</span></div></div>
+      <div class="col"><div class="ch"><h3>Abortado</h3><span class="small">0</span></div></div>
+    </div>
+  </section>
+</div>
+
+<!-- ===== Componente en definición: dos secciones, sin plan ===== -->
+<div class="panel" role="tabpanel" data-c="c3" hidden>
+  <section class="card">
+    <div class="head"><span class="n">1</span><h2>Lo que te espera</h2><span class="pill">1 cosa</span><span class="sub">Lo que bloquea, primero</span></div>
+    <ul class="waits"><li class="wait block"><span class="tag">Bloquea</span><div class="what"><b>Qué tienes que hacer</b><span class="small">Detalle</span></div><span class="where">Sesión en la que actúas</span></li></ul>
+  </section>
+  <section class="card">
+    <div class="head"><span class="n">2</span><h2>Definición de Componente tres</h2><span class="sub">Todavía no hay incrementos</span></div>
+    <div class="row">
+      <div class="seg done"><b>Alcance</b>Hecho · con el PM</div><div class="seg now"><b>Arquitectura</b>Ahora · con el Arquitecto</div>
+      <div class="seg"><b>Roadmap</b>Pendiente · con el PM</div><div class="seg"><b>Commit de la definición</b>Pendiente</div>
+    </div>
+  </section>
+</div>
+</div>
+<script>
+(function(){
+  var tabs=document.querySelectorAll('.tab'),panels=document.querySelectorAll('.panel');
+  function show(c){
+    tabs.forEach(function(t){t.setAttribute('aria-selected',t.dataset.c===c?'true':'false')});
+    panels.forEach(function(p){p.hidden=p.dataset.c!==c});
+    try{sessionStorage.setItem('sdd-board-tab',c)}catch(e){}
+  }
+  tabs.forEach(function(t){t.addEventListener('click',function(){show(t.dataset.c)})});
+  var saved=null;try{saved=sessionStorage.getItem('sdd-board-tab')}catch(e){}
+  if(saved&&document.querySelector('.panel[data-c="'+saved+'"]'))show(saved);
+})();
+</script>
+</body>
+</html>

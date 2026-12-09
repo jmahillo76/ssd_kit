@@ -9,7 +9,7 @@ El correo es la forma que tiene el Director de pedirte algo sin interrumpir tu c
 
 ## Dónde está
 
-`specs/inbox/<role>.md`, donde `<role>` es tu rol (`pm`, `architect`, `operator`, `analyst` o `researcher`). Solo contiene correo sin leer. Si el fichero no existe o está vacío, díselo al Humano en una línea y termina.
+`specs/inbox/<role>.md`, donde `<role>` es tu rol (`pm`, `architect`, `analyst` o `researcher`). Si eres un Operador, es el nombre de tu sesión: `specs/inbox/operator-<componente>.md`. Solo contiene correo sin leer. Si el fichero no existe o está vacío, díselo al Humano en una línea y termina.
 
 ## Procedimiento
 
